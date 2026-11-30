@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>婚礼场地漫游</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+/* layout: the 3D view fills the screen; a title card and a switch card float at the top, the viewpoints run along the bottom */
+:root {
+  --scene: #e6e3da;            /* ground behind the model */
+  --panel: rgba(250, 248, 242, .88);
+  --ink: #12343a;              /* the carpet's deep teal */
+  --muted: #55706e;
+  --line: rgba(18, 52, 58, .16);
+  --accent: #3d6b47;           /* the scheme's leaf green */
+  --accent-ink: #ffffff;
+  --gold: #a9853a;             /* the flower stands */
+  --wed: #2f6a3c;
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --scene: #0d181a; --panel: rgba(15, 29, 32, .84); --ink: #eef2e9; --muted: #9db2ab; --line: rgba(238, 242, 233, .18);
+    --accent: #a3cba0; --accent-ink: #0d181a; --gold: #d8b566; --wed: #b5dbb2; color-scheme: dark }
+}
+:root[data-theme="dark"] { --scene: #0d181a; --panel: rgba(15, 29, 32, .84); --ink: #eef2e9; --muted: #9db2ab; --line: rgba(238, 242, 233, .18);
+  --accent: #a3cba0; --accent-ink: #0d181a; --gold: #d8b566; --wed: #b5dbb2; color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--scene); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overflow: hidden; }
+#app { position: relative; height: 100%; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+#view.dragging { cursor: grabbing; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.top { position: absolute; top: 12px; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.title { padding: 12px 16px 12px; max-width: 26rem; min-width: 0; }
+.title h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; letter-spacing: .04em; text-wrap: balance; }
+.title h1 small { display: inline-block; margin-left: .6em; padding: .1em .55em; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold);
+  font-family: var(--font-body); font-size: .72rem; font-weight: 500; letter-spacing: .08em; vertical-align: .25em; }
+.facts { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.facts b { color: var(--ink); font-weight: 600; }
+.note { margin: 6px 0 0; color: var(--muted); font-size: .76rem; }
+
+.switches { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px; font: inherit; cursor: pointer; }
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.toggles label { display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+.toggles input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+
+.views { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; pointer-events: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.views .row { pointer-events: auto; display: flex; gap: 6px; padding: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.views .row::-webkit-scrollbar { display: none; }
+.views button { flex: none; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 7px 13px; border-radius: 7px; font: inherit; cursor: pointer; white-space: nowrap; }
+.views button:hover { border-color: var(--line); }
+.views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.hint { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; color: var(--muted); font-size: .8rem; pointer-events: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hint span { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 9px; border-radius: 999px; font-size: .78rem;
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink); font-variant-numeric: tabular-nums; will-change: transform; }
+.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 10px; background: var(--ink); opacity: .55; }
+.tag.wed { color: var(--wed); border-color: var(--wed); }
+
+#stick { position: absolute; left: max(22px, env(safe-area-inset-left, 0px)); bottom: 84px; width: 104px; height: 104px; border-radius: 50%; touch-action: none; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--accent); opacity: .85; }
+
+#loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--scene); }
+#loading .box { width: min(20rem, 70vw); text-align: center; color: var(--muted); }
+#loading .bar { height: 3px; margin-top: 12px; background: var(--line); border-radius: 2px; overflow: hidden; }
+#loading .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+#loading.err .bar { display: none; }
+
+@media (max-width: 640px) {
+  .top { top: 8px; gap: 8px; }
+  .title { padding: 9px 12px; }
+  .title h1 { font-size: 1.15rem; }
+  .note { display: none; }
+  .switches { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 10px; gap: 8px 12px; width: 100%; }
+  .toggles { grid-template-columns: repeat(4, auto); gap: 6px 12px; }
+  .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #loading .bar i { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<div id="app">
+  <canvas id="view" tabindex="0" aria-label="婚礼场地三维视图"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <div class="top">
+    <header class="card title">
+      <h1>婚礼场地漫游<small>白绿方案</small></h1>
+      <p class="facts"><span>宴会厅 <b id="f-hall">14 × 26 m</b></span><span>圆桌 <b id="f-tables">24 桌 · 240 位</b></span><span>T台 <b id="f-t">2 × 10 m</b></span><span>留影区 <b id="f-p">3 × 5 m</b></span></p>
+      <p class="note">尺寸由现场照片推算，桌位与花艺为示意，施工前请现场复核。</p>
+    </header>
+    <div class="card switches">
+      <div class="seg" role="radiogroup" aria-label="浏览方式">
+        <button type="button" id="m-orbit" role="radio" aria-checked="true">环绕</button>
+        <button type="button" id="m-walk" role="radio" aria-checked="false">漫游</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="t-wed" checked>婚礼布置</label>
+        <label><input type="checkbox" id="t-ceil" checked>天花</label>
+        <label><input type="checkbox" id="t-tags" checked>尺寸标注</label>
+        <label><input type="checkbox" id="t-door" checked>打开厅门</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint"><span id="hint">拖动旋转 · 滚轮缩放 · 右键平移</span></div>
+  <nav class="views" aria-label="视角">
+    <div class="card row" id="views">
+      <button type="button" data-view="bird" aria-pressed="true">鸟瞰</button>
+      <button type="button" data-view="aisle" aria-pressed="false">花门入场</button>
+      <button type="button" data-view="tstage" aria-pressed="false">T台</button>
+      <button type="button" data-view="stage" aria-pressed="false">舞台回望</button>
+      <button type="button" data-view="tables" aria-pressed="false">宾客席</button>
+      <button type="button" data-view="photo" aria-pressed="false">留影区</button>
+      <button type="button" data-view="foyer" aria-pressed="false">前厅走廊</button>
+    </div>
+  </nav>
+  <div id="stick" class="card" hidden><i></i></div>
+
+  <div id="loading"><div class="box"><div id="load-text">正在载入场地模型…</div><div class="bar"><i id="load-bar"></i></div></div></div>
+</div>
+
+<script type="module">
+// three.js r180 and its add-ons are served from ./lib; the add-ons import the same local module, so no import map is needed
+import * as THREE from './lib/three.module.min.js';
+import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from './lib/jsm/loaders/DRACOLoader.js';
+import { OrbitControls } from './lib/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from './lib/jsm/environments/RoomEnvironment.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('view');
+// The model is built in metres with x = east, y = north, z = up; in the page y is up and north is -z.
+const B = (x, y, z) => new THREE.Vector3(x, z, -y);
+
+// ---------------------------------------------------------------- renderer, scene, light
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // soft, even light that also reaches indoors
+scene.environmentIntensity = 0.5;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc9c1b2, 0.6));
+const key = new THREE.DirectionalLight(0xfff3e2, 1.25);                      // no shadows: it only shades faces by their direction,
+key.position.set(-5, 14, 8); scene.add(key);                                 // so white chairs and cloths keep their shape
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 400);
+let dirty = true;
+const invalidate = () => { dirty = true; };
+
+function applyTheme() {
+  const c = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#e6e3da';
+  scene.background = new THREE.Color(c); invalidate();
+}
+applyTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); invalidate();
+}
+new ResizeObserver(resize).observe(canvas); resize();
+
+// ---------------------------------------------------------------- venue numbers (filled from model/summary.json)
+let V = { hw: 7, len: 26, stage: [8.6, 2.0, 0.35], doors: [-3.25, -9.75, -16.25, -22.75], fx: [7.3, 15.3, 19.3], fy: [3, -31, -40],
+  tstage: [2, 10], photo: [3, 5], photoY: -13, tableX: [2.75, 5.5], tableY: [-4.6, -7.9, -11.2, -14.5, -17.8, -21.1], aisleEnd: -23, seats: 10 };
+function readSummary(s) {
+  V = { hw: s.hall.width_m / 2, len: s.hall.length_m, stage: s.hall.stage_m, doors: s.hall.door_y, fx: s.foyer.x, fy: s.foyer.y,
+    tstage: s.wedding.t_stage_m, photo: s.wedding.photo_area_m, photoY: s.wedding.photo_y, tableX: s.wedding.table_x || V.tableX,
+    tableY: s.wedding.table_y || V.tableY, aisleEnd: s.wedding.aisle_end_y ?? V.aisleEnd, seats: (s.wedding.tables && s.wedding.tables.seats) || 10 };
+  const n = V.tableX.length * 2 * V.tableY.length;
+  $('f-hall').textContent = `${s.hall.width_m} × ${s.hall.length_m} m`;
+  $('f-tables').textContent = `${n} 桌 · ${n * V.seats} 位`;
+  $('f-t').textContent = `${V.tstage[0]} × ${V.tstage[1]} m`;
+  $('f-p').textContent = `${V.photo[0]} × ${V.photo[1]} m`;
+}
+
+// ---------------------------------------------------------------- layers of the model
+const layers = {};                                   // collection name in Blender -> meshes
+const CEILING = ['宴会厅_天花', '宴会厅_灯具', '前厅_天花', '前厅_灯具'];
+const WEDDING = ['婚礼布置_占位'];
+const doorLeaves = [];
+const show = { wedding: true, ceiling: true, tags: true, doors: true };
+function setLayer(names, on) { for (const n of names) for (const o of layers[n] || []) if (o.visible !== on) { o.visible = on; invalidate(); } }
+
+// ---------------------------------------------------------------- viewpoints
+const eye = 1.6;
+function views() {
+  const L = V.len, cx = (V.fx[0] + V.fx[1]) / 2;
+  const far = camera.aspect < 0.8 ? 1.5 : 1;                                  // a tall phone screen needs more distance to fit the hall
+  return {
+    bird:   { pos: [3.5 + 17.5 * far, 30 * far, L / 2 + (L / 2 + 13) * far], look: [3.5, 0, L / 2], mode: 'orbit' },
+    aisle:  { pos: [0, 1.55, -V.aisleEnd + 2.4], look: [0, 1.75, 0], mode: 'walk' },
+    tstage: { pos: [0, 1.65, V.stage[1] + V.tstage[1] + 1.2], look: [0, 1.85, 0], mode: 'walk' },
+    stage:  { pos: [0, eye + V.stage[2], V.stage[1] - 0.15], look: [0, 1.5, L], mode: 'walk' },
+    tables: { pos: [-(V.tableX[0] + V.tableX[1]) / 2, eye, -(V.tableY[2] + V.tableY[3]) / 2], look: [1.2, 1.5, 1.2], mode: 'walk' },
+    photo:  { pos: [V.fx[0] + 0.7, eye, -V.photoY + 3.6], look: [V.fx[1] - 0.6, 1.45, -V.photoY - 0.4], mode: 'walk' },
+    foyer:  { pos: [cx, eye, -V.fy[1] - 1], look: [cx, 1.5, 0], mode: 'walk' },
+  };
+}
+
+// ---------------------------------------------------------------- two ways to move: orbit round a point, or walk at eye level
+const orbit = new OrbitControls(camera, canvas);
+orbit.enableDamping = true; orbit.dampingFactor = 0.08; orbit.minDistance = 1.5; orbit.maxDistance = 140; orbit.maxPolarAngle = Math.PI * 0.495;
+orbit.addEventListener('change', invalidate);
+let mode = 'orbit', yaw = 0, pitch = 0;
+const keys = new Set(), stick = { x: 0, y: 0 };
+const coarse = matchMedia('(pointer: coarse)').matches;
+const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+function setMode(m) {
+  if (m === mode) return;
+  mode = m;
+  if (m === 'walk') {
+    euler.setFromQuaternion(camera.quaternion); yaw = euler.y; pitch = THREE.MathUtils.clamp(euler.x, -1.2, 1.2);
+    orbit.enabled = false;
+    const p = nearestWalkable(camera.position.x, camera.position.z);
+    camera.position.set(p[0], floorAt(p[0], p[1]) + eye, p[1]);
+  } else {
+    const d = new THREE.Vector3(); camera.getWorldDirection(d);
+    orbit.target.copy(camera.position).addScaledVector(d, 7); orbit.target.y = Math.max(0.5, orbit.target.y);
+    orbit.enabled = true; orbit.update();
+  }
+  $('m-orbit').setAttribute('aria-checked', m === 'orbit'); $('m-walk').setAttribute('aria-checked', m === 'walk');
+  $('stick').hidden = !(m === 'walk' && coarse);
+  $('hint').textContent = m === 'orbit' ? (coarse ? '单指旋转 · 双指缩放和平移' : '拖动旋转 · 滚轮缩放 · 右键平移')
+    : (coarse ? '拖动画面转头 · 左下摇杆行走' : '拖动转头 · W A S D 或方向键行走 · Shift 加速');
+  invalidate();
+}
+$('m-orbit').addEventListener('click', () => { setMode('orbit'); markView(null); });
+$('m-walk').addEventListener('click', () => { setMode('walk'); markView(null); });
+
+// where one can stand: the hall, the foyer with its wider lobby, the lift lobby, and the four door openings between hall and foyer
+function rects() {
+  const m = 0.35, r = [
+    [-V.hw + m, 0 + m, V.hw - m, V.len - m],
+    [V.fx[0] + m, -V.fy[0] + m, V.fx[1] - m, -V.fy[1]],
+    [V.fx[0] + m, -V.fy[1], V.fx[2] - m, -V.fy[2] - m],
+    [11.25, -7.7, 14.15, -V.fy[0] + m],
+  ];
+  if (show.doors) for (const y of V.doors) r.push([V.hw - m - 0.05, -y - 0.7, V.fx[0] + m + 0.05, -y + 0.7]);
+  return r;
+}
+const inRect = (r, x, z) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3];
+function walkable(x, z) {
+  if (!rects().some(r => inRect(r, x, z))) return false;
+  if (show.wedding && Math.abs(x) < V.hw) for (const tx of V.tableX) for (const s of [-1, 1]) for (const ty of V.tableY) {
+    const dx = x - s * tx, dz = z + ty; if (dx * dx + dz * dz < 1.38 * 1.38) return false;
+  }
+  return true;
+}
+function nearestWalkable(x, z) {
+  if (walkable(x, z)) return [x, z];
+  let best = null, bd = 1e9;
+  for (const r of rects()) {
+    const px = Math.min(Math.max(x, r[0]), r[2]), pz = Math.min(Math.max(z, r[1]), r[3]), d = (px - x) ** 2 + (pz - z) ** 2;
+    if (d < bd && walkable(px, pz)) { bd = d; best = [px, pz]; }
+  }
+  return best || [0, V.len - 2.5];
+}
+function floorAt(x, z) {
+  if (Math.abs(x) <= V.stage[0] / 2 && z >= 0 && z <= V.stage[1]) return V.stage[2];
+  if (show.wedding && Math.abs(x) <= V.tstage[0] / 2 && z >= 0 && z <= V.stage[1] + V.tstage[1]) return V.stage[2];
+  return 0;
+}
+
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (mode === 'walk' && /^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); });
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => { canvas.classList.add('dragging'); if (mode === 'walk') { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } markView(null); });
+canvas.addEventListener('pointermove', (e) => {
+  if (mode !== 'walk' || !drag || drag.id !== e.pointerId) return;
+  const k = 0.0042; yaw -= (e.clientX - drag.x) * k; pitch = THREE.MathUtils.clamp(pitch - (e.clientY - drag.y) * k, -1.2, 1.2);
+  drag.x = e.clientX; drag.y = e.clientY; invalidate();
+});
+const endDrag = (e) => { canvas.classList.remove('dragging'); if (drag && drag.id === e.pointerId) drag = null; };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', () => markView(null), { passive: true });
+
+// thumb stick for touch screens
+const stickEl = $('stick'), knob = stickEl.querySelector('i');
+function stickMove(e) {
+  const b = stickEl.getBoundingClientRect(), r = b.width / 2;
+  let x = (e.clientX - b.left - r) / r, y = (e.clientY - b.top - r) / r; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  stick.x = x; stick.y = y; knob.style.transform = `translate(${x * r * 0.55}px, ${y * r * 0.55}px)`;
+}
+stickEl.addEventListener('pointerdown', (e) => { stickEl.setPointerCapture(e.pointerId); stickMove(e); });
+stickEl.addEventListener('pointermove', (e) => { if (stickEl.hasPointerCapture(e.pointerId)) stickMove(e); });
+const stickEnd = () => { stick.x = stick.y = 0; knob.style.transform = ''; };
+stickEl.addEventListener('pointerup', stickEnd); stickEl.addEventListener('pointercancel', stickEnd);
+
+function walkStep(dt) {
+  let f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y;
+  let s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
+  const moving = Math.abs(f) > 0.02 || Math.abs(s) > 0.02;
+  if (moving) {
+    const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 6.5 : 3.0) * dt, l = Math.max(1, Math.hypot(f, s));
+    const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) / l * sp, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) / l * sp;
+    const p = camera.position;
+    if (walkable(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; }
+    else if (walkable(p.x + dx, p.z)) p.x += dx;
+    else if (walkable(p.x, p.z + dz)) p.z += dz;
+  }
+  const ty = floorAt(camera.position.x, camera.position.z) + eye, dy = ty - camera.position.y;
+  if (Math.abs(dy) > 0.002) { camera.position.y += dy * Math.min(1, dt * 9); dirty = true; }
+  camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
+  if (moving) dirty = true;
+}
+
+// glide from the current view to a preset
+let fly = null;
+const tmpCam = new THREE.PerspectiveCamera();
+function flyTo(name) {
+  const v = views()[name]; if (!v) return;
+  tmpCam.position.fromArray(v.pos); tmpCam.lookAt(new THREE.Vector3().fromArray(v.look));
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  orbit.enabled = false;
+  fly = { p0: camera.position.clone(), q0: camera.quaternion.clone(), p1: tmpCam.position.clone(), q1: tmpCam.quaternion.clone(), t: 0, dur: still ? 0.001 : 1.0, v };
+  markView(name);
+}
+function flyStep(dt) {
+  fly.t = Math.min(1, fly.t + dt / fly.dur);
+  const k = fly.t * fly.t * (3 - 2 * fly.t);
+  camera.position.lerpVectors(fly.p0, fly.p1, k); camera.quaternion.slerpQuaternions(fly.q0, fly.q1, k); dirty = true;
+  if (fly.t >= 1) {
+    const v = fly.v; fly = null;
+    if (v.mode === 'walk') { mode = 'orbit'; setMode('walk'); }
+    else { mode = 'walk'; setMode('orbit'); orbit.target.fromArray(v.look); orbit.update(); }
+  }
+}
+function markView(name) { for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.view === name); }
+$('views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) flyTo(b.dataset.view); });
+
+// ---------------------------------------------------------------- size tags that follow points in the model
+const tags = [];
+function addTag(text, p, zone, wed) {
+  const el = document.createElement('div'); el.className = 'tag' + (wed ? ' wed' : ''); el.textContent = text; el.hidden = true;
+  $('labels').appendChild(el); tags.push({ el, p, zone, wed });
+}
+function buildTags() {
+  // listed by importance: where two tags would overlap on screen, the later one gives way
+  const cx = (V.fx[0] + V.fx[1]) / 2, n = V.tableX.length * 2 * V.tableY.length;
+  addTag(`宴会厅 ${V.hw * 2} × ${V.len} m`, B(-4.6, -V.len + 4.5, 2.7), 'hall', false);
+  addTag(`T台 ${V.tstage[0]} × ${V.tstage[1]} m`, B(0, -V.stage[1] - V.tstage[1] / 2, 0.75), 'hall', true);
+  addTag(`留影区 ${V.photo[0]} × ${V.photo[1]} m`, B(V.fx[1] - 1.2, V.photoY, 3.4), 'foyer', true);
+  addTag(`前厅走廊 宽 ${V.fx[1] - V.fx[0]} m`, B(cx, -27, 2.5), 'foyer', false);
+  addTag(`圆桌 ${n} 桌 · ${n * V.seats} 位`, B(V.tableX[1] - 1.3, V.tableY[3], 1.75), 'hall', true);
+  addTag(`舞台 ${V.stage[0]} × ${V.stage[1]} m`, B(-3.1, -1.0, 1.1), 'hall', false);
+  addTag('LED 屏 8 × 2.9 m', B(2.6, -0.2, 3.5), 'hall', false);
+  addTag('花门', B(0, V.aisleEnd - 0.3, 3.3), 'hall', true);
+  addTag('签到台', B(V.fx[0] + 0.65, -19.5, 1.25), 'foyer', true);
+  for (const t of tags) { t.el.hidden = false; t.w = t.el.offsetWidth + 8; t.h = t.el.offsetHeight + 14; t.el.hidden = true; }
+}
+const proj = new THREE.Vector3();
+function placeTags() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, c = camera.position, above = c.y > 4.6, placed = [];
+  const zone = Math.abs(c.x) < V.hw && c.z > 0 && c.z < V.len ? 'hall' : (c.x > V.hw ? 'foyer' : 'out');
+  for (const t of tags) {
+    let on = show.tags && (!t.wed || show.wedding) && (above || zone === t.zone), x = 0, y = 0;
+    if (on) { proj.copy(t.p).project(camera); on = proj.z < 1 && proj.z > -1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05; }
+    if (on && t.p.distanceTo(c) < 1.2) on = false;
+    if (on) {
+      x = (proj.x + 1) / 2 * w; y = (1 - proj.y) / 2 * h - 10;
+      x = Math.min(Math.max(x, t.w / 2 + 6), w - t.w / 2 - 6);               // keep the whole tag on screen
+      on = !placed.some(b => Math.abs(b.x - x) < (b.w + t.w) / 2 && Math.abs(b.y - y) < (b.h + t.h) / 2);
+    }
+    t.el.hidden = !on;
+    if (on) { placed.push({ x, y, w: t.w, h: t.h }); t.el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
+  }
+}
+
+// ---------------------------------------------------------------- switches
+$('t-wed').addEventListener('change', (e) => { show.wedding = e.target.checked; setLayer(WEDDING, show.wedding); invalidate(); });
+$('t-ceil').addEventListener('change', (e) => { show.ceiling = e.target.checked; invalidate(); });
+$('t-tags').addEventListener('change', (e) => { show.tags = e.target.checked; invalidate(); });
+$('t-door').addEventListener('change', (e) => { show.doors = e.target.checked; for (const o of doorLeaves) o.visible = !show.doors; invalidate(); });
+
+// ---------------------------------------------------------------- load
+function fail(msg) { $('loading').classList.add('err'); $('load-text').textContent = '模型没有载入成功：' + msg; }
+// The single-file local version (tools/make_local.mjs) carries the model, its numbers and the Draco decoder inside the page
+// as window.VENUE_EMBED, because a page opened from disk cannot fetch files next to it.
+const EMBED = window.VENUE_EMBED || null;
+function bytes(b64) { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+async function start() {
+  if (EMBED) readSummary(EMBED.summary);
+  else try { const r = await fetch('./model/summary.json'); if (r.ok) readSummary(await r.json()); } catch (e) { /* keep the built-in numbers */ }
+  const draco = new DRACOLoader();
+  if (EMBED) draco._loadLibrary = (url, type) => Promise.resolve(type === 'arraybuffer' ? bytes(EMBED.dracoWasm) : EMBED.dracoWrapper);
+  else draco.setDecoderPath('./draco/');
+  const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
+  const load = (onLoad, onProgress, onError) => EMBED ? loader.parse(bytes(EMBED.glb), '', onLoad, onError) : loader.load('./model/venue_glb.wasm', onLoad, onProgress, onError);
+  load((gltf) => {
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const layer = o.userData.layer || (o.parent && o.parent.userData.layer) || '其他';
+      (layers[layer] = layers[layer] || []).push(o);
+      if (/^宴会厅_门扇|^宴会厅_门拉手/.test(o.name)) doorLeaves.push(o);
+      const m = o.material;
+      if (m && m.map) { m.map.anisotropy = 8; }
+      // the page has no real reflections, so the mirror wall and the glass turntables are toned to read as glass, not black metal
+      if (m && m.name === '茶色镜面') { m.color.set('#c2b4a0'); m.metalness = 0.9; m.roughness = 0.16; }
+      if (m && m.name === '转盘玻璃') { m.color.set('#a9b5b2'); m.metalness = 0.55; m.roughness = 0.12; }
+      if (m && m.name === '金色金属') { m.color.set('#d8b25a'); m.metalness = 0.6; m.roughness = 0.34; }
+    });
+    setLayer(['比例参考'], false);
+    for (const o of doorLeaves) o.visible = !show.doors;
+    scene.add(gltf.scene);
+    buildTags();
+    const v = views().bird; camera.position.fromArray(v.pos); orbit.target.fromArray(v.look); orbit.update();
+    $('loading').hidden = true; invalidate();
+    window.__venue = { camera, scene, renderer, layers, flyTo, setMode, views, get mode() { return mode; } };   // for checking the page from the console
+  }, (ev) => { if (ev.total) $('load-bar').style.width = Math.round(ev.loaded / ev.total * 100) + '%'; },
+  (err) => fail(err && err.message ? err.message : '网络或文件问题'));
+}
+start();
+
+// ---------------------------------------------------------------- frame loop: draws only when something changed
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (fly) flyStep(dt);
+  else if (mode === 'walk') walkStep(dt);
+  else orbit.update();
+  const ceil = show.ceiling && camera.position.y < 4.6;            // from above the ceiling would hide everything
+  setLayer(CEILING, ceil);
+  if (dirty) { dirty = false; renderer.render(scene, camera); placeTags(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
