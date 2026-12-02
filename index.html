@@ -10,24 +10,25 @@
 <style>
 /* layout: the 3D view fills the screen; a title card and a switch card float at the top, the viewpoints run along the bottom */
 :root {
-  --scene: #e6e3da;            /* ground behind the model */
-  --panel: rgba(250, 248, 242, .88);
-  --ink: #12343a;              /* the carpet's deep teal */
-  --muted: #55706e;
-  --line: rgba(18, 52, 58, .16);
-  --accent: #3d6b47;           /* the scheme's leaf green */
+  --scene: #e9e3d8;            /* ground behind the model */
+  --scene-dim: #17120d;        /* the same with the ceremony lighting on */
+  --panel: rgba(251, 247, 240, .88);
+  --ink: #2b2118;              /* espresso, like the lettering on the name board */
+  --muted: #7a6a58;
+  --line: rgba(43, 33, 24, .16);
+  --accent: #96703c;           /* champagne gold */
   --accent-ink: #ffffff;
-  --gold: #a9853a;             /* the flower stands */
-  --wed: #2f6a3c;
+  --gold: #a9853a;             /* the gold stands and chairs */
+  --wed: #8a6431;
   --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --scene: #0d181a; --panel: rgba(15, 29, 32, .84); --ink: #eef2e9; --muted: #9db2ab; --line: rgba(238, 242, 233, .18);
-    --accent: #a3cba0; --accent-ink: #0d181a; --gold: #d8b566; --wed: #b5dbb2; color-scheme: dark }
+  :root:not([data-theme="light"]) { --scene: #1d1711; --scene-dim: #0e0b08; --panel: rgba(30, 24, 17, .84); --ink: #f3ece0; --muted: #b7a892; --line: rgba(243, 236, 224, .18);
+    --accent: #e0c48e; --accent-ink: #1b140c; --gold: #d8b566; --wed: #e6cfa0; color-scheme: dark }
 }
-:root[data-theme="dark"] { --scene: #0d181a; --panel: rgba(15, 29, 32, .84); --ink: #eef2e9; --muted: #9db2ab; --line: rgba(238, 242, 233, .18);
-  --accent: #a3cba0; --accent-ink: #0d181a; --gold: #d8b566; --wed: #b5dbb2; color-scheme: dark }
+:root[data-theme="dark"] { --scene: #1d1711; --scene-dim: #0e0b08; --panel: rgba(30, 24, 17, .84); --ink: #f3ece0; --muted: #b7a892; --line: rgba(243, 236, 224, .18);
+  --accent: #e0c48e; --accent-ink: #1b140c; --gold: #d8b566; --wed: #e6cfa0; color-scheme: dark }
 
 html, body { height: 100%; }
 body { background: var(--scene); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overflow: hidden; }
@@ -88,7 +89,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
   .title h1 { font-size: 1.15rem; }
   .note { display: none; }
   .switches { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 10px; gap: 8px 12px; width: 100%; }
-  .toggles { grid-template-columns: repeat(4, auto); gap: 6px 12px; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 6px 12px; }
   .hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #loading .bar i { transition: none; } }
@@ -103,7 +104,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 
   <div class="top">
     <header class="card title">
-      <h1>婚礼场地漫游<small>白绿方案</small></h1>
+      <h1>婚礼场地漫游<small>香槟色方案</small></h1>
       <p class="facts"><span>宴会厅 <b id="f-hall">14 × 26 m</b></span><span>圆桌 <b id="f-tables">24 桌 · 240 位</b></span><span>T台 <b id="f-t">2 × 10 m</b></span><span>留影区 <b id="f-p">3 × 5 m</b></span></p>
       <p class="note">尺寸由现场照片推算，桌位与花艺为示意，施工前请现场复核。</p>
     </header>
@@ -113,6 +114,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
         <button type="button" id="m-walk" role="radio" aria-checked="false">漫游</button>
       </div>
       <div class="toggles">
+        <label><input type="checkbox" id="t-mood" checked>仪式灯光</label>
         <label><input type="checkbox" id="t-wed" checked>婚礼布置</label>
         <label><input type="checkbox" id="t-ceil" checked>天花</label>
         <label><input type="checkbox" id="t-tags" checked>尺寸标注</label>
@@ -130,6 +132,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
       <button type="button" data-view="stage" aria-pressed="false">舞台回望</button>
       <button type="button" data-view="tables" aria-pressed="false">宾客席</button>
       <button type="button" data-view="photo" aria-pressed="false">留影区</button>
+      <button type="button" data-view="signin" aria-pressed="false">签到区</button>
       <button type="button" data-view="foyer" aria-pressed="false">前厅走廊</button>
     </div>
   </nav>
@@ -159,21 +162,38 @@ renderer.toneMappingExposure = 0.9;
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // soft, even light that also reaches indoors
-scene.environmentIntensity = 0.5;
-scene.add(new THREE.HemisphereLight(0xffffff, 0xc9c1b2, 0.6));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xc9c1b2, 0.6); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xfff3e2, 1.25);                      // no shadows: it only shades faces by their direction,
 key.position.set(-5, 14, 8); scene.add(key);                                 // so white chairs and cloths keep their shape
+// Two lightings. "House lights": the even light above. "Ceremony": that light turned far down, plus a few warm spots
+// on the stage, the T-stage, the arch, the photo area and the sign-in set (no shadows, so they cost little).
+const spots = [], glowMats = [];
+const show = { wedding: true, ceiling: true, tags: true, doors: true, mood: true };
+const WED = '婚礼布置_占位';
+function addSpot(pos, target, candela, angle) {
+  const l = new THREE.SpotLight(0xffdcb0, candela * 0.42, 0, angle, 1.0, 1.7); l.position.copy(pos); l.target.position.copy(target);
+  scene.add(l, l.target); spots.push(l);
+}
 const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 400);
 let dirty = true;
 const invalidate = () => { dirty = true; };
 
 function applyTheme() {
-  const c = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#e6e3da';
-  scene.background = new THREE.Color(c); invalidate();
+  const css = getComputedStyle(document.documentElement), dim = show.mood;
+  scene.background = new THREE.Color(css.getPropertyValue(dim ? '--scene-dim' : '--scene').trim() || (dim ? '#17120d' : '#e9e3d8'));
+  invalidate();
 }
-applyTheme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+function applyMood() {
+  const dim = show.mood;
+  scene.environmentIntensity = dim ? 0.09 : 0.5; hemi.intensity = dim ? 0.13 : 0.6; key.intensity = dim ? 0.14 : 1.25;
+  renderer.toneMappingExposure = dim ? 1.0 : 0.9;
+  for (const l of spots) l.visible = dim;
+  for (const g of glowMats) { g.m.emissiveIntensity = dim ? g.dim : g.bright; if (g.dimColor) g.m.emissive.set(dim ? g.dimColor : g.brightColor); }
+  applyTheme();
+}
+applyMood();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
+new MutationObserver(() => applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -184,11 +204,14 @@ new ResizeObserver(resize).observe(canvas); resize();
 
 // ---------------------------------------------------------------- venue numbers (filled from model/summary.json)
 let V = { hw: 7, len: 26, stage: [8.6, 2.0, 0.35], doors: [-3.25, -9.75, -16.25, -22.75], fx: [7.3, 15.3, 19.3], fy: [3, -31, -40],
-  tstage: [2, 10], photo: [3, 5], photoY: -13, tableX: [2.75, 5.5], tableY: [-4.6, -7.9, -11.2, -14.5, -17.8, -21.1], aisleEnd: -23, seats: 10 };
+  tstage: [2, 10], tH: 0.15, photo: [3, 5], photoY: -13, signY: -19.5, tableX: [2.95, 5.6], tableY: [-4.6, -7.9, -11.2, -14.5, -17.8, -21.1], aisleEnd: -23, seats: 10 };
+let HEADS = null;                                    // flower heads and pearls: prototype name -> packed position / rotation / size
 function readSummary(s) {
   V = { hw: s.hall.width_m / 2, len: s.hall.length_m, stage: s.hall.stage_m, doors: s.hall.door_y, fx: s.foyer.x, fy: s.foyer.y,
     tstage: s.wedding.t_stage_m, photo: s.wedding.photo_area_m, photoY: s.wedding.photo_y, tableX: s.wedding.table_x || V.tableX,
-    tableY: s.wedding.table_y || V.tableY, aisleEnd: s.wedding.aisle_end_y ?? V.aisleEnd, seats: (s.wedding.tables && s.wedding.tables.seats) || 10 };
+    tableY: s.wedding.table_y || V.tableY, aisleEnd: s.wedding.aisle_end_y ?? V.aisleEnd, seats: (s.wedding.tables && s.wedding.tables.seats) || 10,
+    tH: s.wedding.t_stage_h ?? s.hall.stage_m[2], signY: (s.wedding.sign_in && s.wedding.sign_in.y) ?? -19.5 };
+  HEADS = s.wedding.instances || null;
   const n = V.tableX.length * 2 * V.tableY.length;
   $('f-hall').textContent = `${s.hall.width_m} × ${s.hall.length_m} m`;
   $('f-tables').textContent = `${n} 桌 · ${n * V.seats} 位`;
@@ -201,7 +224,6 @@ const layers = {};                                   // collection name in Blend
 const CEILING = ['宴会厅_天花', '宴会厅_灯具', '前厅_天花', '前厅_灯具'];
 const WEDDING = ['婚礼布置_占位'];
 const doorLeaves = [];
-const show = { wedding: true, ceiling: true, tags: true, doors: true };
 function setLayer(names, on) { for (const n of names) for (const o of layers[n] || []) if (o.visible !== on) { o.visible = on; invalidate(); } }
 
 // ---------------------------------------------------------------- viewpoints
@@ -211,11 +233,12 @@ function views() {
   const far = camera.aspect < 0.8 ? 1.5 : 1;                                  // a tall phone screen needs more distance to fit the hall
   return {
     bird:   { pos: [3.5 + 17.5 * far, 30 * far, L / 2 + (L / 2 + 13) * far], look: [3.5, 0, L / 2], mode: 'orbit' },
-    aisle:  { pos: [0, 1.55, -V.aisleEnd + 2.4], look: [0, 1.75, 0], mode: 'walk' },
-    tstage: { pos: [0, 1.65, V.stage[1] + V.tstage[1] + 1.2], look: [0, 1.85, 0], mode: 'walk' },
+    aisle:  { pos: [0, 1.5, -V.aisleEnd - 0.9], look: [0, 1.6, 0], mode: 'walk' },
+    tstage: { pos: [0, 1.35, V.stage[1] + V.tstage[1] + 2.6], look: [0, 1.4, 0], mode: 'walk' },
     stage:  { pos: [0, eye + V.stage[2], V.stage[1] - 0.15], look: [0, 1.5, L], mode: 'walk' },
     tables: { pos: [-(V.tableX[0] + V.tableX[1]) / 2, eye, -(V.tableY[2] + V.tableY[3]) / 2], look: [1.2, 1.5, 1.2], mode: 'walk' },
-    photo:  { pos: [V.fx[0] + 0.7, eye, -V.photoY + 3.6], look: [V.fx[1] - 0.6, 1.45, -V.photoY - 0.4], mode: 'walk' },
+    photo:  { pos: [V.fx[1] - 6.9, 1.5, -V.photoY], look: [V.fx[1], 1.55, -V.photoY], mode: 'walk' },
+    signin: { pos: [V.fx[0] + 5.6, 1.4, -V.signY], look: [V.fx[0], 1.25, -V.signY], mode: 'walk' },
     foyer:  { pos: [cx, eye, -V.fy[1] - 1], look: [cx, 1.5, 0], mode: 'walk' },
   };
 }
@@ -281,7 +304,7 @@ function nearestWalkable(x, z) {
 }
 function floorAt(x, z) {
   if (Math.abs(x) <= V.stage[0] / 2 && z >= 0 && z <= V.stage[1]) return V.stage[2];
-  if (show.wedding && Math.abs(x) <= V.tstage[0] / 2 && z >= 0 && z <= V.stage[1] + V.tstage[1]) return V.stage[2];
+  if (show.wedding && Math.abs(x) <= V.tstage[0] / 2 && z > V.stage[1] && z <= V.stage[1] + V.tstage[1]) return z < V.stage[1] + 0.32 ? (V.stage[2] + V.tH) / 2 : V.tH;   // one step, then the lower T-stage
   return 0;
 }
 
@@ -370,7 +393,7 @@ function buildTags() {
   addTag(`舞台 ${V.stage[0]} × ${V.stage[1]} m`, B(-3.1, -1.0, 1.1), 'hall', false);
   addTag('LED 屏 8 × 2.9 m', B(2.6, -0.2, 3.5), 'hall', false);
   addTag('花门', B(0, V.aisleEnd - 0.3, 3.3), 'hall', true);
-  addTag('签到台', B(V.fx[0] + 0.65, -19.5, 1.25), 'foyer', true);
+  addTag('签到区', B(V.fx[0] + 0.9, V.signY, 2.55), 'foyer', true);
   for (const t of tags) { t.el.hidden = false; t.w = t.el.offsetWidth + 8; t.h = t.el.offsetHeight + 14; t.el.hidden = true; }
 }
 const proj = new THREE.Vector3();
@@ -393,6 +416,7 @@ function placeTags() {
 
 // ---------------------------------------------------------------- switches
 $('t-wed').addEventListener('change', (e) => { show.wedding = e.target.checked; setLayer(WEDDING, show.wedding); invalidate(); });
+$('t-mood').addEventListener('change', (e) => { show.mood = e.target.checked; applyMood(); });
 $('t-ceil').addEventListener('change', (e) => { show.ceiling = e.target.checked; invalidate(); });
 $('t-tags').addEventListener('change', (e) => { show.tags = e.target.checked; invalidate(); });
 $('t-door').addEventListener('change', (e) => { show.doors = e.target.checked; for (const o of doorLeaves) o.visible = !show.doors; invalidate(); });
@@ -412,25 +436,61 @@ async function start() {
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const load = (onLoad, onProgress, onError) => EMBED ? loader.parse(bytes(EMBED.glb), '', onLoad, onError) : loader.load('./model/venue_glb.wasm', onLoad, onProgress, onError);
   load((gltf) => {
+    const protos = {};
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
       const layer = o.userData.layer || (o.parent && o.parent.userData.layer) || '其他';
       (layers[layer] = layers[layer] || []).push(o);
+      const proto = o.userData.proto || (o.parent && o.parent.userData.proto);
+      if (proto) (protos[proto] = protos[proto] || []).push(o);
       if (/^宴会厅_门扇|^宴会厅_门拉手/.test(o.name)) doorLeaves.push(o);
       const m = o.material;
       if (m && m.map) { m.map.anisotropy = 8; }
       // the page has no real reflections, so the mirror wall and the glass turntables are toned to read as glass, not black metal
       if (m && m.name === '茶色镜面') { m.color.set('#c2b4a0'); m.metalness = 0.9; m.roughness = 0.16; }
       if (m && m.name === '转盘玻璃') { m.color.set('#a9b5b2'); m.metalness = 0.55; m.roughness = 0.12; }
-      if (m && m.name === '金色金属') { m.color.set('#d8b25a'); m.metalness = 0.6; m.roughness = 0.34; }
+      if (m && (m.name === '金色金属' || m.name === '香槟金')) { m.color.set('#d8b25a'); m.metalness = 0.6; m.roughness = 0.34; }
+      if (m && m.name === '签到牌_深金字') { m.color.set('#8a6226'); m.metalness = 0.5; m.roughness = 0.4; }
+      if (m && !m.userData.tuned) {
+        m.userData.tuned = true;
+        // what glows: brighter in house lighting for the venue's own lamps, the same in both for the wedding pieces
+        const lamp = /^(吊灯_|灯槽_|筒灯|出口指示)/.test(m.name);
+        if (m.name === '窗外日光') glowMats.push({ m, dim: 1.0, bright: 2.2, dimColor: '#141c3a', brightColor: '#d1e6ff' });
+        else if (lamp) glowMats.push({ m, dim: m.emissiveIntensity, bright: m.emissiveIntensity * 9 });
+        else if (/^(花瓣_|大绢花|蒲苇)/.test(m.name)) { m.emissive.copy(m.color); glowMats.push({ m, dim: 0.20, bright: 0.0 }); }
+        else if (m.name === '花艺_底托') { m.color.set('#d9cdb8'); m.emissive.set('#d9cdb8'); glowMats.push({ m, dim: 0.16, bright: 0.0 }); }
+        else if (m.name === 'LED画面') { m.color.set(0x000000); m.emissive.set(0xffffff); glowMats.push({ m, dim: 0.9, bright: 0.95 }); }
+      }
     });
-    setLayer(['比例参考'], false);
+    setLayer(['比例参考', '花艺_原型'], false);
+    // flower heads and pearls: one instanced mesh per prototype (and per part of it, where a prototype has two materials)
+    if (HEADS) {
+      const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+      for (const k in HEADS) {
+        const parts = protos[k.split('|')[0]]; if (!parts) continue;
+        const a = new Float32Array(bytes(HEADS[k])), n = a.length / 8;
+        for (const part of parts) {
+          const im = new THREE.InstancedMesh(part.geometry, part.material, n);
+          for (let i = 0; i < n; i++) { const o = i * 8; p.set(a[o], a[o + 1], a[o + 2]); q.set(a[o + 3], a[o + 4], a[o + 5], a[o + 6]); sc.setScalar(a[o + 7]); im.setMatrixAt(i, m4.compose(p, q, sc)); }
+          im.instanceMatrix.needsUpdate = true; im.name = '花艺 ' + k; gltf.scene.add(im); (layers[WED] = layers[WED] || []).push(im);
+        }
+      }
+    }
+    // ceremony spots (positions in the model's metres)
+    const zc = 3.8, w = V.stage[1] + V.tstage[1];
+    addSpot(B(-2.4, -6.4, zc), B(-2.8, -1.0, 1.3), 260, 0.62); addSpot(B(2.4, -6.4, zc), B(2.8, -1.0, 1.3), 260, 0.62);
+    for (const y of [-3.6, -6.4, -9.2, -12.2]) addSpot(B(0, y, zc), B(0, y, 0), 150, 0.72);
+    addSpot(B(0, V.aisleEnd + 3.0, zc), B(0, V.aisleEnd - 0.3, 1.6), 190, 0.7);
+    addSpot(B(0, (V.aisleEnd - w) / 2, zc), B(0, (V.aisleEnd - w) / 2, 0), 90, 0.9);
+    for (const dy of [-1.4, 1.4]) addSpot(B(V.fx[1] - 4.6, V.photoY + dy, 3.7), B(V.fx[1] - 0.6, V.photoY + dy * 0.8, 1.0), 300, 0.80);
+    addSpot(B(V.fx[0] + 4.4, V.signY, 3.7), B(V.fx[0] + 0.9, V.signY, 1.0), 300, 0.78);
+    applyMood();
     for (const o of doorLeaves) o.visible = !show.doors;
     scene.add(gltf.scene);
     buildTags();
     const v = views().bird; camera.position.fromArray(v.pos); orbit.target.fromArray(v.look); orbit.update();
     $('loading').hidden = true; invalidate();
-    window.__venue = { camera, scene, renderer, layers, flyTo, setMode, views, get mode() { return mode; } };   // for checking the page from the console
+    window.__venue = { camera, scene, renderer, layers, flyTo, setMode, views, spots, get mode() { return mode; } };   // for checking the page from the console
   }, (ev) => { if (ev.total) $('load-bar').style.width = Math.round(ev.loaded / ev.total * 100) + '%'; },
   (err) => fail(err && err.message ? err.message : '网络或文件问题'));
 }
