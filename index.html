@@ -120,7 +120,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outl
 
   <div class="top">
     <header class="card title">
-      <h1>婚礼场地漫游<small>香槟色方案</small></h1>
+      <h1>婚礼场地漫游<small>香槟金方案</small></h1>
       <p class="facts"><span>宴会厅 <b id="f-hall">14 × 26 m</b></span><span>圆桌 <b id="f-tables">24 桌 · 240 位</b></span><span>T台 <b id="f-t">2 × 10 m</b></span><span>留影区 <b id="f-p">3 × 5 m</b></span></p>
       <p class="note">尺寸由现场照片推算，桌位与花艺为示意，施工前请现场复核。</p>
     </header>
@@ -239,8 +239,8 @@ function applyLight() {
     if (g.kind === 'window') { m.emissive.set(st.windows === 'day' ? '#d1e6ff' : '#141c3a'); m.emissiveIntensity = st.windows === 'day' ? 2.2 : 1.0; }
     else if (g.kind === 'lamp') m.emissiveIntensity = g.base * (0.03 + 0.42 * st.fixtures);
     else if (g.kind === 'cove') m.emissiveIntensity = g.base * (0.03 + 0.42 * st.cove);
-    else if (g.kind === 'petal') m.emissiveIntensity = 6 * st.petal_glow;
-    else if (g.kind === 'body') m.emissiveIntensity = 5 * st.petal_glow;
+    else if (g.kind === 'petal') m.emissiveIntensity = 3.2 * st.petal_glow;      // enough to keep petals from going grey in shade, not so much that champagne turns white
+    else if (g.kind === 'body') m.emissiveIntensity = 2.6 * st.petal_glow;
     else if (g.kind === 'led') m.emissiveIntensity = 0.25 + 0.9 * st.led;
     else if (g.kind === 'flame') m.emissiveIntensity = g.base * fl(st.candles) / fl(ex.candles);
     else if (g.kind === 'wax') m.emissiveIntensity = g.base * st.candles / Math.max(0.05, ex.candles);
@@ -545,7 +545,6 @@ async function start() {
       if (m && m.name === '转盘玻璃') { m.color.set('#a9b5b2'); m.metalness = 0.55; m.roughness = 0.12; }
       if (m && (m.name === '金色金属' || m.name === '香槟金' || m.name === '金叶')) { m.color.set('#dcb65e'); m.metalness = 0.42; m.roughness = 0.38; }      // less mirror-like: the page has little to reflect, pure metal goes brown
       if (m && m.name === '水晶吊坠') { m.color.set('#fff3dc'); m.metalness = 0.25; m.roughness = 0.1; }
-      if (m && m.name === '签到牌_深金字') { m.color.set('#8a6226'); m.metalness = 0.5; m.roughness = 0.4; }
       if (m && !m.userData.tuned) {
         m.userData.tuned = true;
         // what glows, and which lighting number drives it (the model carries the venue's own lamps at full strength)
@@ -553,7 +552,8 @@ async function start() {
         else if (/^灯槽_/.test(m.name)) glowMats.push({ m, kind: 'cove', base: m.emissiveIntensity });
         else if (/^(吊灯_|筒灯)/.test(m.name)) glowMats.push({ m, kind: 'lamp', base: m.emissiveIntensity });
         else if (/^(花瓣_|大绢花|蒲苇)/.test(m.name)) { m.emissive.copy(m.color); glowMats.push({ m, kind: 'petal' }); }
-        else if (m.name === '花艺_底托') { m.color.set('#dccdb2'); m.emissive.set('#dccdb2'); glowMats.push({ m, kind: 'body' }); }
+        else if (m.name === '花艺_底托') { m.color.set('#d9b98c'); m.emissive.set('#d9b98c'); glowMats.push({ m, kind: 'body' }); }      // gaps between the heads read as more champagne flowers
+        else if (/地毯|红毯|提花/.test(m.name) && m.map) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = /地毯|红毯/.test(m.name) ? 0.30 : 0.34; }   // patterned cloth keeps its colour in dim light
         else if (m.name === 'LED画面') { m.color.set(0x000000); m.emissive.set(0xffffff); glowMats.push({ m, kind: 'led' }); }
         else if (m.name === '烛火') glowMats.push({ m, kind: 'flame', base: m.emissiveIntensity });
         else if (m.name === '蜡烛') glowMats.push({ m, kind: 'wax', base: m.emissiveIntensity });
