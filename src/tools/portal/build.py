@@ -15,6 +15,7 @@ TAG = 'v2026.12.14'
 ASSET = REPO+'/releases/download/'+TAG+'/'
 MASTER = ASSET+'liangchen-1080p.mp4'
 KIT = ASSET+'liangchen-offline.zip'
+WALK = ASSET+'liangchen-tour.html'
 JPG = re.compile(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)')
 VIEWS = [('bird','俯看布局'),('foyer','前厅入口'),('photo','珍珠留影'),('signin','签到迎宾'),
          ('aisle','花门入席'),('tables','宾客席间'),('tstage','花径与 T 台'),('stage','舞台回望')]
@@ -27,7 +28,8 @@ NAV = '''<nav aria-label="页面">
 QUALITY = '''<label class="quality">画质<select id="resolution" aria-label="影片画质"><option value="1080">1080p</option><option value="720">720p</option></select></label>'''
 TOUR = '''<section class="doors" id="tour" aria-label="十四桌婚礼漫游">
 <div><a class="big" href="tour/#aisle">走进香槟婚礼 <span>↗</span></a>
-<p>在 14 桌布景中自由走动，切换灯光或俯看动线。<br>漫游用于核对空间，花艺和光影以影片为准。</p></div>
+<p>在 14 桌布景中自由走动，切换灯光或俯看动线。<br>漫游用于核对空间，花艺和光影以影片为准。</p>
+<a class="offline-walk" href="'''+WALK+'''">下载离线漫游 · 24 MB ↓</a></div>
 <div class="seats">'''+''.join('<a href="tour/#'+key+'">'+label+'</a>' for key,label in VIEWS)+'''</div></section>'''
 FOOTER = '''<footer>
 <p>根据现场照片重建的婚礼设计预演。T 台长 10 米、宽 2 米，留影区按宽 5 米、深 3 米设计。门位和通道请以现场复核为准。</p>

@@ -22,6 +22,12 @@
 node src/tools/portal/preview.mjs . 8186
 ```
 
+[下载 14 桌离线漫游](https://github.com/Air-Sage/wedding-venue-3d/releases/download/v2026.12.14/liangchen-tour.html)。用桌面浏览器打开单个 HTML 文件即可离线走动。也可在仓库根目录直接用 Node.js 生成这个文件，无需安装其他依赖。
+
+```sh
+node src/tools/portal/offline.cjs . ../liangchen-tour.html
+```
+
 ## 修改并重新生成网页
 
 所有网页、模型和播放器依赖均在仓库中。更改源码后执行以下命令，使用仓库内已发布的 3D 数据、影片和图片重新生成网页。建议使用 Python 3.9+ 和 Node.js 24。
