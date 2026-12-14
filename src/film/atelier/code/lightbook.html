@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>良辰 · 布光对照</title>
+<style>
+:root{color-scheme:light;--paper:#f8f5ee;--ink:#36241f;--line:#d7cabc;--rose:#955944;--secondary:#765f51;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--latin:Baskerville,"Iowan Old Style","Times New Roman",var(--serif)}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1590px;padding:0 clamp(18px,4.6vw,82px) 40px;color:var(--ink);background:var(--paper);font-family:var(--serif);-webkit-font-smoothing:antialiased;font-weight:400}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0;white-space:nowrap}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #9c6247;outline-offset:4px}
+a{color:inherit;text-decoration:none}
+header,.brand,.actions,nav,.photoFoot,.row,.hdr,.vis,.help,footer,.sep{display:flex;align-items:center;justify-content:space-between}
+header{height:clamp(88px,8vw,126px)}
+.brand{gap:18px}
+.brand svg{width:58px;height:48px}
+.brand h1{font-weight:400;font-size:clamp(28px,2.45vw,40px);letter-spacing:.17em;margin:0;line-height:1.12}
+.brand em{font:italic 22px var(--latin);color:#815e4e;border-left:1px solid var(--line);padding:0 0 0 18px}
+header>span{font-size:17px;letter-spacing:.21em;color:#745443}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,22vw,340px);border-block:1px solid var(--line);padding:25px 0 28px;gap:clamp(24px,3vw,54px)}
+h2,h3,h4,figure,ul{font-weight:400;margin:0;padding:0}
+.hdr{gap:10px;min-height:37px;margin-bottom:15px}
+.hdr h2{font:italic 19px var(--latin);color:#8c6753}
+nav{gap:clamp(20px,2.3vw,42px);justify-content:flex-start}
+nav button{font-size:16px;letter-spacing:.065em;padding:5px 0 9px;border-bottom:1px solid transparent;color:var(--secondary)}
+nav button[aria-pressed=true]{border-color:var(--rose);color:#34211c}
+nav button:hover{color:var(--rose)}
+main>div,aside{min-width:0}
+.hero{position:relative;overflow:hidden;aspect-ratio:16/9;background:#38251f;isolation:isolate;user-select:none}
+.hero img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#topImg{z-index:1;clip-path:inset(0 calc(100% - var(--pct,50%)) 0 0)}
+.hero span{position:absolute;bottom:13px;left:16px;padding:.27em .63em .36em;background:rgba(39,26,20,.78);font-size:14px;color:#fff;letter-spacing:.12em;z-index:2}
+#rightTag{left:auto;right:16px}
+.line{pointer-events:none;position:absolute;top:0;bottom:0;left:var(--pct,50%);width:1px;background:white;transform:translateX(-.5px);z-index:3}
+.line b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fcf7ee;color:#38251d;border-radius:50%;width:44px;height:44px;font:22px/44px serif;letter-spacing:.08em;text-align:center;box-shadow:0 1px 8px #3524142e}
+input[type=range]{position:absolute;inset:0;margin:0;display:block;z-index:4;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.hero:not(.comparing) .cut{display:none}
+.hero:has(input:focus-visible) .line b{outline:2px solid white;outline-offset:4px}
+.photoFoot{min-height:50px;gap:14px}
+#cameraNote,footer,.technical,.eyebrow{font:13px/1.7 -apple-system,"PingFang SC",system-ui,sans-serif;color:var(--secondary)}
+#cameraNote{letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.actions{gap:20px;justify-content:flex-end}
+.actions button{display:inline-flex;align-items:center;gap:7px;font-size:15px;padding:10px 0}
+.actions button:hover,.actions button[aria-pressed=true]{color:var(--rose)}
+.actions svg{width:16px;height:16px}
+#looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.look{display:flex;align-items:center;gap:13px;position:relative;border:1px solid var(--line);min-height:73px;justify-content:center;padding:10px 6px;color:var(--ink);transition:.18s background-color}
+.look[aria-pressed=true]{background:#3d2923;border-color:#3d2923;color:#fff6e7}
+.look:not([aria-pressed=true]):hover{background:#eee5d7}
+.orb{display:block;width:26px;height:26px;border:1px solid #d3b99a;border-radius:50%;background:radial-gradient(circle at 35% 26%,#fffbd9,#ecd7ba 42%,#bb8e6a)}
+.look:nth-child(2) .orb{background:radial-gradient(circle at 35% 26%,#fff4ca,#c79365 55%,#7d523b)}
+.look:nth-child(3) .orb{background:radial-gradient(circle at 35% 26%,#f9c987,#915237 52%,#4c251a)}
+.look .label{font-size:17px;letter-spacing:.05em;text-align:left}
+.look small{font:italic 15px var(--latin);padding-left:4px;opacity:.83}
+aside{display:flex;flex-direction:column;padding-left:clamp(19px,2vw,34px);border-left:1px solid var(--line)}
+.sep{height:37px;margin-bottom:15px;font-size:14px;letter-spacing:.15em;color:#825843}
+.sep i{font:italic 17px var(--latin);letter-spacing:.04em}
+#profile h3{font-size:clamp(26px,2.3vw,36px);letter-spacing:.1em}
+#profile p,.help p{font-size:15px;line-height:1.8;color:#624b40;margin:10px 0 17px}
+.panel{flex:1;display:grid;grid-template-rows:repeat(10,minmax(27px,1fr));border-block:1px solid var(--line);padding:10px 0;gap:2px;min-height:317px}
+.row{gap:6px;display:grid;grid-template-columns:6.5em 1fr 3em;font:14px -apple-system,"PingFang SC",system-ui,sans-serif;color:#584339}
+.row span{display:block;white-space:nowrap}
+.row small{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.lineTrack{height:3px;background:#e3d8ca;position:relative}
+.lineTrack:before{content:"";background:#ad9580;width:1px;position:absolute;left:50%;top:-3px;height:9px}
+.lineTrack b{position:absolute;top:-1px;left:var(--l);width:var(--w);height:5px;background:#a86c4b}
+.minus .lineTrack b{background:#816d64}
+.technical{font-size:12px;line-height:1.7;margin:10px 0 0}
+.help{justify-content:flex-start;align-items:baseline;gap:32px;padding-top:22px}
+.help h4{white-space:nowrap;font-size:18px;letter-spacing:.06em}
+.help p{margin:0;max-width:65em}
+footer{padding-top:22px;font-family:var(--serif);font-size:14px}
+footer em{font:italic 17px var(--latin)}
+dialog{border:0;padding:0;background:none;max-width:96vw;overflow:visible;color:white}
+dialog::backdrop{background:rgba(23,16,13,.95)}
+dialog img{display:block;max-width:96vw;width:158vh;max-height:88vh;object-fit:contain}
+dialog button{position:absolute;top:8px;right:8px;width:42px;height:42px;border-radius:50%;background:#21150ec9;font:26px system-ui;color:white}
+span:empty{display:none}
+@media(max-width:1150px){.hdr h2{display:none}.look{gap:8px;min-height:62px}.look small{display:block;text-align:center;padding:4px 0 0}.look .orb{width:24px;height:24px}.look .label{font-size:16px}.actions{gap:13px}.actions button{font-size:14px}aside{padding-left:20px}.row{font-size:13px}}
+@media(max-width:940px){main{display:block;padding:18px 0 20px}.hdr h2{display:block}.look small{display:inline;padding-left:6px}.brand svg{width:51px}.brand{gap:14px}aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:4px 42px;border-left:0;border-top:1px solid var(--line);padding:18px 0 0;margin-top:24px}.sep{margin-bottom:4px}#profile{grid-column:1}#profile p{max-width:24em;margin-bottom:0}.panel{grid-column:2;grid-row:1 / span 3;min-height:265px;padding:0;border:0}.technical{grid-column:1}.help{display:block;padding-top:18px}.help p{margin-top:10px}}
+@media(max-width:650px){header{height:74px}.brand em,.hdr h2{display:none}.brand svg{width:43px}.brand{gap:11px}.brand h1{font-size:25px}.hdr{min-height:0;margin-bottom:12px}header>span{font-size:15px}nav{width:100%;justify-content:space-between;gap:0}nav button{font-size:15px;min-height:37px}.hero{margin-inline:-18px}.hero span{font-size:12px;bottom:9px;left:9px}#rightTag{right:9px}.line b{height:39px;width:39px;line-height:39px}#cameraNote{font-size:11px}.photoFoot{min-height:41px;gap:6px;flex-wrap:wrap}.actions button{font-size:13px;gap:4px}#looks{gap:6px;margin-top:7px}.look{min-height:58px}.look .label{display:block;text-align:center;font-size:15px;letter-spacing:.025em}.look small{display:block;font-size:14px;padding:4px 0 0}.look .orb{display:none}aside{display:flex;align-items:stretch;gap:0;margin-top:20px;padding-top:12px}#profile h3{font-size:26px}#profile p{margin:8px 0 15px;max-width:none}.panel{padding:8px 0;min-height:315px;border-block:1px solid var(--line)}.row{font-size:14px;gap:22px}.technical{margin:10px 0 0}footer em{display:none}.sep{margin-bottom:5px}.help p{font-size:14px;line-height:1.85}.actions{gap:12px}.actions svg{width:14px;height:14px}}
+@media(max-width:390px){.row{gap:11px}#cameraNote{letter-spacing:0}.actions{gap:9px}.actions button{font-size:12px}#cameraNote .lens{display:none}.look .label{font-size:14px}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 64 50" fill="none" stroke="#a7795c" role="img" aria-label="双环喜字"><circle cx="25" cy="25" r="21"/><circle cx="39" cy="25" r="21"/><text x="32" y="32.5" font-family="Songti SC, serif" font-size="19" text-anchor="middle" fill="#845139" stroke="none">囍</text></svg><h1>良辰</h1><em>The Wedding</em></div><span>布光对照</span></header>
+<main>
+<div>
+<section aria-label="布景机位"><div class="hdr"><nav aria-label="切换机位" id="cameras"></nav><h2>Four Views</h2></div>
+<figure><div class="hero" id="stage"><img id="base" alt=""><img class="cut" id="topImg" alt="">
+<span class="cut" id="leftTag"></span><span class="cut" id="rightTag"></span><div class="line cut"><b>‹ ›</b></div>
+<input class="cut" id="split" type="range" value="50" min="0" max="100" aria-label="拖动分界线对照布光"></div>
+<figcaption class="photoFoot"><span id="cameraNote"></span>
+<div class="actions"><button id="compare" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><path d="M8 3H2v14h6M12 3h6v14h-6M10 0v20"/></svg><span id="ct">左右对照</span></button>
+<button type="button" id="large"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6M8 5v6"/></svg>放大</button></div></figcaption>
+</figure>
+</section>
+<section aria-label="气氛选择"><div id="looks"></div></section>
+</div>
+<aside><div class="sep"><span>灯光总控</span><i id="value"></i></div><div id="profile" aria-live="polite"><h3 id="chosen"></h3><p id="desc"></p></div>
+<div class="panel" id="areas" aria-label="各区相对于仪式灯光的变化"></div>
+<p class="technical">图中为总控带来的亮度变化，单位为 EV。每加 1 档，光强翻倍。每减 1 档，光强减半。</p>
+</aside>
+</main>
+<section class="help"><h4>在 Blender 里调光</h4>
+<p>打开《良辰_摄影版_可调光.blend》，选中「00 | 分区调光 · EV」。在物体属性的「自定义属性」里拖动「00 氛围」，从 −1 到 +1 可连续过渡。预设已经包含上表变化，01 到 10 保持为 0 即可。单独调节这些分区可以做进一步微调。按 F12 查看当前机位。</p>
+</section>
+<footer><span>四个机位均由 Blender 实景模型渲染，画面经过影片调色。</span><em>Light Study &nbsp; / &nbsp; The Wedding</em></footer>
+<dialog id="zoom"><img alt="" id="zoomImg"><button type="button" id="close" aria-label="关闭">×</button></dialog>
+<script>
+const profile=@@CUES@@, pics=@@FILES@@;
+const $=id=>document.getElementById(id);
+const num=x=>x===0?'0':(x<0?'−':'+')+String(Math.abs(x));
+let cam=0,choice=1,paired=false;
+const cues=profile.scenes,views=profile.views;
+for(let i=0;i<4;i++){
+ let b=document.createElement('button');b.textContent=views[i].name;b.onclick=()=>{cam=i;paint()};$('cameras').appendChild(b)
+}
+for(let i=0;i<3;i++){
+ let b=document.createElement('button');b.className='look';b.innerHTML='<i class="orb"></i><span class="label">'+cues[i].title+'<small>'+num(cues[i].value)+'</small></span>';b.onclick=()=>{choice=i;paint()};$('looks').appendChild(b)
+}
+function paint(){
+ let c=views[cam],s=cues[choice],ref=choice===1?0:1;
+ Array.from($('looks').children).forEach((x,i)=>x.setAttribute('aria-pressed',i===choice));
+ Array.from($('cameras').children).forEach((x,i)=>x.setAttribute('aria-pressed',i===cam));
+ $('cameraNote').innerHTML='第 '+c.frame+' 帧 <span class="lens"> · '+c.lens+' mm</span> · 高 '+c.height.toFixed(2)+' m';
+ $('base').src=pics[cam][choice];$('base').alt=c.name+' · '+s.title;
+ $('leftTag').textContent=cues[ref].title;$('rightTag').textContent=s.title;
+ $('topImg').src=pics[cam][ref];$('topImg').alt=c.name+' · '+cues[ref].title;
+ $('chosen').textContent=s.title;$('desc').textContent=s.description;$('value').textContent='Mood  '+num(s.value);
+ $('areas').innerHTML=profile.areas.map((title,i)=>{
+  let x=s.gain[i],w=25*Math.abs(x);
+  return '<div class="row '+(x<0?'minus':'')+'"><span>'+title+'</span><div class="lineTrack"><b style="--l:'+(x>=0?50:50-w)+'%;--w:'+w+'%"></b></div><small>'+num(x)+'</small></div>'
+ }).join('');
+ $('compare').setAttribute('aria-pressed',paired);$('ct').textContent=paired?'退出对照':'左右对照';$('stage').classList.toggle('comparing',paired);
+}
+$('compare').onclick=()=>{paired=!paired;if(paired){$('split').value=50;move()}paint()};
+const move=()=>{$('stage').style.setProperty('--pct',$('split').value+'%')};
+$('split').oninput=move;
+$('large').onclick=()=>{$('zoomImg').src=$('base').src;$('zoomImg').alt=$('base').alt;$('zoom').showModal()};
+$('zoom').onclick=()=>{$('zoom').close()};
+paint();
+</script></body></html>

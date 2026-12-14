@@ -1,0 +1,144 @@
+#follow{display:inline-flex;gap:9px;align-items:center;min-height:32px;color:var(--copper);border-bottom:1px solid #b88a6f;letter-spacing:.04em;font-size:14px}
+#follow:hover,#follow:focus-visible{color:#442416}
+#follow svg{width:19px;height:19px}
+.chapters[hidden],#cameraPlan[hidden]{display:none}
+#cameraPlan{display:grid;grid-template-rows:auto minmax(160px,1fr) auto;padding:clamp(15px,1.9vw,31px) clamp(20px,2.2vw,35px);gap:clamp(9px,1.15vw,16px);color:var(--blush)}
+.camtitle,.camreadings,.camactions,.camphase{display:flex;align-items:center;justify-content:space-between}
+.camtitle h2{font:400 clamp(18px,1.5vw,23px) var(--serif);letter-spacing:.12em}
+.camtitle button,.camactions button{font-size:13px;color:#e5c6ab;padding:6px 0;white-space:nowrap}
+.camtitle button:hover,.camactions button:hover{color:#fff}
+.camDrawing{position:relative;min-height:0}
+#cameraDrawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border:0}
+#cameraDrawing text{font:13px var(--serif);letter-spacing:1px;fill:#f2d7b9;stroke:none;text-anchor:middle}
+.camphase{font:400 clamp(17px,1.24vw,20px) var(--serif);color:#fff6e9}
+.camphase time{font:italic 17px var(--latin);color:#e8c7a7;font-variant-numeric:tabular-nums}
+.camreadings{font:14px var(--body);color:#dfc4af;gap:8px}
+.camreadings span{font-size:12px}
+.camreadings output{font:15px var(--latin);margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cameraRange{margin:4px 0;width:100%;height:22px;appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize;display:block;touch-action:pan-y}
+#cameraRange::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,#f7d3b0 var(--played,0%),#705647 var(--played,0%))}
+#cameraRange::-moz-range-track{height:2px;background:linear-gradient(90deg,#f7d3b0 var(--played,0%),#705647 var(--played,0%))}
+#cameraRange::-webkit-slider-thumb{margin-top:-5px;appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:100%;background:#ffebce;box-shadow:0 0 0 3px #e7b97427}
+#cameraRange::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:100%;background:#ffebce}
+.camactions{border-top:1px solid #edd2b734;margin-top:11px;padding-top:6px}
+.camactions button{padding:5px 0}
+@media(min-width:861px) and (max-width:1120px){
+ #cameraPlan{padding:13px 16px;gap:5px;grid-template-rows:auto minmax(136px,1fr) auto}
+ .camreadings output{font-size:14px;margin-left:3px}.camactions{margin-top:6px;padding-top:3px}.camtitle h2{font-size:17px}
+}
+@media(max-width:860px){
+ #cameraPlan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;padding:18px clamp(17px,6vw,50px);column-gap:clamp(18px,6vw,60px);align-items:center}
+ .camDrawing{grid-column:1;grid-row:1 / 3;min-height:clamp(190px,45vw,264px);align-self:stretch}
+ .camtitle{grid-column:2;grid-row:1;align-self:end}
+ .caminfo{grid-column:2;grid-row:2;align-self:start}
+ .camtitle h2,.camphase{font-size:17px}
+}
+@media(max-width:610px){
+ #follow{font-size:13px;min-height:30px}
+ .note .musicline{order:3;flex-basis:100%}
+ #cameraPlan{grid-template-columns:1.08fr 1fr;column-gap:16px;padding:14px max(15px,4vw)}
+ .camtitle h2{font-size:16px;letter-spacing:.06em}
+ .camtitle button,.camactions button{font-size:12px}
+ .camtitle{border-bottom:1px solid #edd2b734;padding-bottom:5px}
+ .camphase time{font-size:15px}
+ .camphase{font-size:15px}
+ .camreadings{display:grid;gap:3px}
+ .camreadings span{display:flex;justify-content:space-between;gap:10px}
+ .camreadings output{font-size:15px}
+ .camactions{margin-top:8px;padding-top:4px}
+}
+<!-- cut -->
+<aside id="cameraPlan" aria-label="入席镜头的摄影机走位" hidden>
+  <div class="camtitle"><h2>入席运镜</h2><button id="closePlan" type="button">返回目录</button></div>
+  <figure class="camDrawing">
+    <svg id="cameraDrawing" viewBox="-3 0 243 277" role="img" aria-labelledby="mapAlt">
+      <title id="mapAlt">摄影机从签到区经厅门和花门，沿花径向主舞台移动。扇形表示镜头朝向。</title>
+      <defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="49"><stop stop-color="#ffe0b9" stop-opacity=".95"/><stop offset="1" stop-color="#e5ab76" stop-opacity=".06"/></radialGradient></defs>
+      <rect x="7" y="8" width="223" height="260" fill="#2d211e" stroke="none"/>
+      <path d="M148.5 8H7V268H148.5M148.5 8V31.5M148.5 49.5V96.5M148.5 114.5V161.5M148.5 179.5V226.5M148.5 244.5V268 M230 8V64 M230 82V194 M230 212V268" stroke="#b39780" stroke-width="1.35"/>
+      <path d="M148.5 226.5h-9m9 18h-9" stroke="#ad7955"/>
+      <rect x="34" y="8" width="86" height="20" fill="#614431" stroke="#f0c89d" stroke-width=".9"/>
+      <path d="M67 28H87V128H67Z" fill="#5d4131" stroke="#ba9376" stroke-width=".8"/>
+      <path d="M67 128V239M87 128V239" stroke="#8b6a53" stroke-width=".8"/>
+      <path d="M70 239h-11m25 0h11" stroke="#e8b285" stroke-width="3.8"/>
+      <g>@SEATS@</g>
+      <rect x="200" y="113" width="30" height="50" fill="#594032" stroke="#956f58" stroke-width="1"/>
+      <rect x="156" y="185" width="8" height="28" fill="#976e55" stroke="#ab8262" stroke-width="1"/>
+      <text x="77" y="23">主舞台</text><text x="186" y="60">前厅</text><text x="189" y="204">签到</text><text x="31" y="243">花门</text>
+      <text x="215" y="135">留</text><text x="215" y="150">影</text>
+      <path d="@CAMERAPATH@" stroke="#c8a587" stroke-dasharray="2.8 3.4" stroke-width="1.8" id="trail"/>
+      <path id="travelled" fill="none" stroke="#ffdbab" stroke-width="2.4"/>
+      <g id="bearing"><path id="viewFan" fill="url(#beam)" stroke="#f7cc92" stroke-opacity=".57" stroke-width=".85"/><circle r="6" fill="#fbe7c9" stroke="#583725" stroke-width="2.1"/><circle r="1.8" fill="#9d4d34" stroke="none"/></g>
+    </svg>
+  </figure>
+  <div class="caminfo">
+    <div class="camphase"><span id="phaseName">签到区</span><time id="camAt">00:15.0</time></div>
+    <input type="range" min="0" max="503" step="1" value="0" id="cameraRange" aria-label="沿入席镜头逐帧查看">
+    <div class="camreadings"><span>焦距<output id="lensNow"></output></span><span>机高<output id="heightNow"></output></span></div>
+    <div class="camactions"><button id="rerun" type="button">从头看入席</button><button id="onRail" type="button">暂停</button></div>
+  </div>
+</aside>
+<!-- cut -->
+const rail=@DOLLY@
+const camPlan=$('#cameraPlan'),camScrub=$('#cameraRange'),follow=$('#follow'),toc=$('.chapters')
+const lengths=[0]
+$('#travelled').setAttribute('d',$('#trail').getAttribute('d'))
+for(let k=1;k<rail.length;k++){
+ const [x,y]=rail[k], [a,b]=rail[k-1]
+ lengths.push(lengths[k-1]+Math.hypot(x-a,y-b))
+}
+const whole=lengths[503]
+let liveFrame=-1,scheduled=0
+const followLabel=$('#follow span')
+function positionAt(ix){
+ ix=Math.max(0,Math.min(rail.length-1,ix))
+ if(ix===liveFrame)return
+ liveFrame=ix
+ const [x,y,yaw,h,mm]=rail[ix]
+ const angle=Math.atan(18/mm),left=49*Math.sin(angle),up=49*Math.cos(angle)
+ $('#bearing').setAttribute('transform','translate('+x+' '+y+') rotate('+yaw+')')
+ $('#viewFan').setAttribute('d','M0,0 L'+(-left)+','+(-up)+' A49,49 0 0 1 '+left+','+(-up)+' Z')
+ $('#travelled').setAttribute('stroke-dasharray',(lengths[ix]*whole/lengths[503])+' '+(whole+1))
+ const t=15+ix/24,label=ix<96?'签到区':ix<144?'穿过厅门':ix<240?'绕过花门':ix<394?'沿花径':ix<459?'掠过 T 台':'近舞台'
+ $('#phaseName').textContent=label
+ $('#lensNow').textContent=mm.toFixed(1)+' mm'
+ $('#heightNow').textContent=h.toFixed(2)+' m'
+ $('#camAt').textContent='00:'+ (Math.floor(t*10)/10).toFixed(1)
+ camScrub.style.setProperty('--played',(ix/503*100)+'%')
+ camScrub.value=String(ix)
+ camScrub.setAttribute('aria-valuetext',label+'，第 '+(361+ix)+' 帧，焦距 '+mm.toFixed(1)+' 毫米，机位高 '+h.toFixed(2)+' 米')
+}
+function railClock(){
+ scheduled=0
+ if(camPlan.hidden)return
+ const sec=movie.currentTime
+ if(!movie.seeking && (sec>=36 || sec<14.99)){endPlan();return}
+ positionAt(Math.floor((sec-15)*24+.001))
+ $('#onRail').textContent=movie.paused?'播放':'暂停'
+ if(!movie.paused)scheduled=requestAnimationFrame(railClock)
+}
+function kick(){if(!camPlan.hidden&&!scheduled)scheduled=requestAnimationFrame(railClock)}
+function endPlan(){
+ camPlan.hidden=true;toc.hidden=false;followLabel.textContent='查看入席运镜'
+ follow.setAttribute('aria-pressed','false')
+ if(scheduled)cancelAnimationFrame(scheduled)
+ scheduled=0
+}
+function startPlan(){
+ liveFrame=-1;toc.hidden=true;camPlan.hidden=false;followLabel.textContent='返回镜头目录'
+ follow.setAttribute('aria-pressed','true')
+ if(movie.currentTime<15||movie.currentTime>=36)play(15,true)
+ else if(!movie.paused)play(movie.currentTime,true)
+ else $('#film').scrollIntoView({block:'center'})
+ positionAt(Math.floor((movie.currentTime-15)*24+.001));kick()
+}
+follow.onclick=()=>camPlan.hidden?startPlan():endPlan()
+$('#closePlan').onclick=()=>{endPlan();buttons[3].focus({preventScroll:true})}
+$('#rerun').onclick=()=>play(15)
+$('#onRail').onclick=()=>movie.paused?play():movie.pause()
+camScrub.oninput=()=>{
+ const k=Number(camScrub.value)
+ movie.pause(); movie.currentTime=15+(k+.06)/24;positionAt(k)
+}
+;['play','pause','seeked','timeupdate','loadeddata'].forEach(ev=>movie.addEventListener(ev,kick))
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!camPlan.hidden&&!viewer.open)endPlan()})

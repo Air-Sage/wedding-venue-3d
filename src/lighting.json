@@ -1,0 +1,47 @@
+{
+  "说明": [
+    "婚礼版的灯光配置。渲染（sh build.sh wedding）和网页漫游用同一份：改这里的数，重新渲染或重新导出网页模型即可。",
+    "default = 默认方案。换方案渲染：build_venue.py -- --wedding --render --light=ceremony ；临时改单项：--lights=house=0.3,spots=1.2,groups.tables=0.5",
+    "house 宴会厅吊灯的照度（0 关 – 1 全开）    house_kelvin 场灯色温      fixtures 灯具本身看上去多亮（0–1）",
+    "cove 天花灯槽（0–1）    foyer 前厅走廊的灯（0–1）    wall_wash 沿墙的暖色洗墙灯（0 关 – 2）",
+    "spots 打在花艺上的追光总量（0 关 – 2）    spot_kelvin 追光色温    groups 各区域追光的倍数：stage 舞台 / tstage T台 / aisle 通道与花门 / tables 餐桌 / photo 留影区 / signin 签到区",
+    "led LED 屏亮度（0–1.2）    candles 烛光与壁灯（0–2）    fairy 星光灯串、吊花水晶灯、花瓣灯（0–2）    petal_glow 花瓣的透光感（0–0.1）",
+    "windows 窗外：dusk 傍晚 / day 白天    exposure 渲染曝光（EV，越大越亮）",
+    "色温按拍照白平衡之后的观感换算：2700 K 偏琥珀色，3500 K 暖白，5000 K 接近白光。"
+  ],
+  "default": "banquet",
+  "presets": {
+    "banquet": {
+      "label": "喜宴暖金",
+      "note": "主灯调到一成，灯槽和水晶灯透出暖光，星光灯串和烛光全开，追光打花：暖、亮、喜庆",
+      "house": 0.09, "house_kelvin": 3300, "fixtures": 0.28, "cove": 0.30, "foyer": 0.75, "wall_wash": 1.0,
+      "spots": 1.0, "spot_kelvin": 3800,
+      "groups": { "stage": 1.0, "tstage": 0.9, "aisle": 1.0, "tables": 1.0, "photo": 0.6, "signin": 0.75 },
+      "led": 0.78, "candles": 1.5, "fairy": 1.0, "petal_glow": 0.07, "windows": "dusk", "exposure": -0.2
+    },
+    "ceremony": {
+      "label": "仪式追光",
+      "note": "主灯压到最暗，只留追光、烛光和星光：新人入场、交换戒指时用",
+      "house": 0.035, "house_kelvin": 4600, "fixtures": 0.05, "cove": 0.045, "foyer": 0.40, "wall_wash": 0.35,
+      "spots": 1.0, "spot_kelvin": 3500,
+      "groups": { "stage": 1.0, "tstage": 1.0, "aisle": 1.0, "tables": 1.0, "photo": 1.0, "signin": 1.0 },
+      "led": 0.72, "candles": 1.0, "fairy": 0.9, "petal_glow": 0.05, "windows": "dusk", "exposure": -0.2
+    },
+    "elegant": {
+      "label": "柔光香槟",
+      "note": "WebGL 版的烘焙灯光：场灯留两成多、偏暖白，追光和烛光柔和，整体明亮通透，香槟色不发橘",
+      "house": 0.24, "house_kelvin": 3900, "fixtures": 0.40, "cove": 0.45, "foyer": 0.80, "wall_wash": 0.55,
+      "spots": 0.85, "spot_kelvin": 4100,
+      "groups": { "stage": 1.0, "tstage": 0.9, "aisle": 1.0, "tables": 0.9, "photo": 0.7, "signin": 0.85 },
+      "led": 0.70, "candles": 1.0, "fairy": 0.9, "petal_glow": 0.0, "windows": "dusk", "exposure": 0.0
+    },
+    "bright": {
+      "label": "全场亮灯",
+      "note": "酒店灯全开，不打追光：看布局和动线用",
+      "house": 1.0, "house_kelvin": 4600, "fixtures": 1.0, "cove": 1.0, "foyer": 1.0, "wall_wash": 0.0,
+      "spots": 0.0, "spot_kelvin": 3500,
+      "groups": { "stage": 1.0, "tstage": 1.0, "aisle": 1.0, "tables": 1.0, "photo": 1.0, "signin": 1.0 },
+      "led": 0.60, "candles": 0.3, "fairy": 0.35, "petal_glow": 0.0, "windows": "day", "exposure": 0.85
+    }
+  }
+}

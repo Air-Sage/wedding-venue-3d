@@ -1,0 +1,177 @@
+<title>香槟婚礼现场</title>
+<meta name="claude:search" content="香槟色婚礼宴会厅与前厅的三维漫游页面：可环绕或第一人称行走，切换花门、T台、宾客席、留影区、签到区等视角，并调节烘焙灯光方案。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap">
+<style>
+/* layout: the WebGL view fills the screen; a title card top left, the controls card top right, the viewpoints along the bottom */
+:root {
+  --scene: #1b1510;            /* behind the model while it loads */
+  --panel: rgba(238, 226, 206, .88);   /* champagne parchment: a near-white card read as the largest white thing on a phone */
+  --ink: #2c2117;              /* dark bronze, like the lettering on the name board */
+  --muted: #7b6a57;
+  --line: rgba(44, 33, 23, .15);
+  --accent: #9b7a4c;           /* champagne gold */
+  --accent-ink: #ffffff;
+  --gold: #a88a5a;
+  --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --panel: rgba(31, 25, 18, .82); --ink: #f2eadc; --muted: #b9aa94; --line: rgba(242, 234, 220, .16);
+    --accent: #dcc292; --accent-ink: #1d160e; --gold: #d6bd8a; color-scheme: dark }
+}
+:root[data-theme="dark"] { --panel: rgba(31, 25, 18, .82); --ink: #f2eadc; --muted: #b9aa94; --line: rgba(242, 234, 220, .16);
+  --accent: #dcc292; --accent-ink: #1d160e; --gold: #d6bd8a; color-scheme: dark }
+
+html, body { height: 100%; }
+body { background: var(--scene); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overflow: hidden; }
+#app { position: relative; height: 100%; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+#view.dragging { cursor: grabbing; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.top { position: absolute; top: 12px; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.title { padding: 12px 16px; max-width: 25rem; min-width: 0; }
+.title h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; letter-spacing: .06em; text-wrap: balance; }
+.title h1 small { display: inline-block; margin-left: .6em; padding: .1em .55em; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold);
+  font-family: var(--font-body); font-size: .72rem; font-weight: 500; letter-spacing: .08em; vertical-align: .25em; }
+.facts { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.facts b { color: var(--ink); font-weight: 600; }
+.note { margin: 6px 0 0; color: var(--muted); font-size: .76rem; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#c-open { display: none; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .82rem; cursor: pointer; white-space: nowrap; }
+#c-open[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.controls { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 19rem; max-width: 100%;
+  max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 10px; font: inherit; cursor: pointer; white-space: nowrap; }
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.seg.four { grid-template-columns: repeat(4, 1fr); }
+.seg.four button { padding: 7px 4px; font-size: .86rem; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.toggles label { display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+.toggles input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.light { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.light-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.light-head b { font-weight: 600; letter-spacing: .08em; }
+.light-head button { border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; }
+.light-note { margin: 0; color: var(--muted); font-size: .76rem; }
+.fine { display: grid; grid-template-columns: auto minmax(5rem, 1fr) 3.4em; align-items: center; gap: 7px 10px; }
+.fine label { white-space: nowrap; }
+.fine input[type="range"] { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); }
+.fine output { text-align: right; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.fine .reset { grid-column: 1 / -1; justify-self: end; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 7px; padding: 5px 12px; font: inherit; cursor: pointer; }
+.fine .reset:disabled { color: var(--muted); cursor: default; opacity: .6; }
+
+.views { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; pointer-events: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.views .row { pointer-events: auto; display: flex; gap: 6px; padding: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.views .row::-webkit-scrollbar { display: none; }
+.views button { flex: none; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 7px 13px; border-radius: 7px; font: inherit; cursor: pointer; white-space: nowrap; }
+.views button:hover { border-color: var(--line); }
+.views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.hint { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; color: var(--muted); font-size: .8rem; pointer-events: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (max-height: 520px) { .hint { display: none; } }
+.hint span { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 9px; border-radius: 999px; font-size: .78rem;
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink); font-variant-numeric: tabular-nums; will-change: transform; }
+.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 10px; background: var(--ink); opacity: .55; }
+
+#stick { position: absolute; left: max(22px, env(safe-area-inset-left, 0px)); bottom: 84px; width: 104px; height: 104px; border-radius: 50%; touch-action: none; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--accent); opacity: .85; }
+
+#loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--scene); color: #d9c6a4; }
+#loading .box { width: min(20rem, 70vw); text-align: center; }
+#loading .bar { height: 3px; margin-top: 12px; background: rgba(217, 198, 164, .2); border-radius: 2px; overflow: hidden; }
+#loading .bar i { display: block; height: 100%; width: 0; background: #c9a978; transition: width .2s; }
+#loading.err .bar { display: none; }
+#load-retry { display: none; margin: 14px auto 0; border: 1px solid rgba(217, 198, 164, .5); background: transparent; color: inherit; border-radius: 8px; padding: 7px 16px; font: inherit; cursor: pointer; }
+#loading.err #load-retry { display: block; }
+
+@media (max-width: 1000px) { .note { display: none; } .title { flex: 1 1 14rem; } }
+@media (pointer: coarse) {
+  .toggles label { min-height: 40px; }
+  .seg button, .views button { min-height: 40px; }
+  .light-head button { padding: 8px 0; }
+}
+@media (max-width: 760px) {
+  .top { top: 8px; gap: 8px; }
+  .title { padding: 8px 12px; }
+  .title h1 { font-size: 1.1rem; }
+  .title h1 small { display: none; }
+  .facts span:not(.keep) { display: none; }          /* one line: the name, and the tables */
+  .facts { margin-top: 2px; font-size: .8rem; }
+  .controls { width: 100%; padding: 8px 10px; gap: 8px; max-height: 60dvh; }
+  .controls.folded { display: none; }                 /* on a phone the controls fold away behind the 设置 button */
+  #c-open { display: inline-block; min-height: 36px; }
+  .light-note { display: none; }
+  .views .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+  .views button { padding: 7px 4px; font-size: .86rem; }
+  .hint { display: none; bottom: 112px; }
+  .hint.flash { display: block; }                     /* on a phone the gesture hint shows for a few seconds after each change */
+  #stick { bottom: 150px; }                          /* above the hint and the two-row viewpoint bar */
+}
+@media (prefers-reduced-motion: reduce) { #loading .bar i { transition: none; } }
+</style>
+<!--MARKUP-->
+<div id="app">
+  <canvas id="view" tabindex="0" aria-label="婚礼现场三维视图"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <div class="top">
+    <header class="card title">
+      <div class="title-row"><h1>香槟婚礼现场<small>WebGL</small></h1><button type="button" id="c-open" aria-expanded="false" aria-controls="controls">设置</button></div>
+      <p class="facts"><span>宴会厅 <b id="f-hall">14 × 26 m</b></span><span class="keep">圆桌 <b id="f-tables">14 桌 · 140 位</b></span><span>T台 <b id="f-t">2 × 10 m</b></span><span>留影区 <b id="f-p">3 × 5 m</b></span></p>
+      <p class="note">灯光由 Blender 光线追踪预先烘焙，网页里可调明暗与色温。尺寸由现场照片推算，施工前请现场复核。</p>
+    </header>
+    <div class="card controls folded" id="controls">
+      <div class="seg" role="radiogroup" aria-label="浏览方式">
+        <button type="button" id="m-orbit" role="radio" aria-checked="true">环绕</button>
+        <button type="button" id="m-walk" role="radio" aria-checked="false">漫游</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="t-ceil" checked>天花</label>
+        <label><input type="checkbox" id="t-tags" checked>尺寸标注</label>
+        <label><input type="checkbox" id="t-door" checked>打开厅门</label>
+      </div>
+      <div class="light">
+        <div class="light-head"><b>灯光</b><button type="button" id="l-more" aria-expanded="false" aria-controls="l-fine">细调</button></div>
+        <div class="seg four" role="radiogroup" aria-label="灯光方案" id="l-presets"></div>
+        <p class="light-note" id="l-note"></p>
+        <div class="fine" id="l-fine" hidden>
+          <label for="l-room">场灯</label><input type="range" id="l-room" min="0" max="400" step="5"><output id="o-room" for="l-room"></output>
+          <label for="l-decor">花艺追光</label><input type="range" id="l-decor" min="0" max="200" step="5"><output id="o-decor" for="l-decor"></output>
+          <label for="l-spark">星光与烛光</label><input type="range" id="l-spark" min="0" max="200" step="5"><output id="o-spark" for="l-spark"></output>
+          <label for="l-warm">色温</label><input type="range" id="l-warm" min="-100" max="100" step="5"><output id="o-warm" for="l-warm"></output>
+          <label for="l-expo">整体曝光</label><input type="range" id="l-expo" min="-1" max="1" step="0.05"><output id="o-expo" for="l-expo"></output>
+          <label for="l-bloom">光晕</label><input type="range" id="l-bloom" min="0" max="150" step="5"><output id="o-bloom" for="l-bloom"></output>
+          <button type="button" class="reset" id="l-reset" disabled>恢复这个方案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint"><span id="hint">拖动旋转 · 滚轮缩放 · 右键平移</span></div>
+  <nav class="views" aria-label="视角">
+    <div class="card row" id="views">
+      <button type="button" data-view="bird" aria-pressed="true">鸟瞰</button>
+      <button type="button" data-view="aisle" aria-pressed="false">花门入场</button>
+      <button type="button" data-view="tstage" aria-pressed="false">T台</button>
+      <button type="button" data-view="stage" aria-pressed="false">舞台回望</button>
+      <button type="button" data-view="tables" aria-pressed="false">宾客席</button>
+      <button type="button" data-view="photo" aria-pressed="false">留影区</button>
+      <button type="button" data-view="signin" aria-pressed="false">签到区</button>
+      <button type="button" data-view="foyer" aria-pressed="false">前厅走廊</button>
+    </div>
+  </nav>
+  <div id="stick" class="card" hidden><i></i></div>
+
+  <div id="loading"><div class="box"><div id="load-text">正在载入婚礼现场…</div><div class="bar"><i id="load-bar"></i></div><button type="button" id="load-retry">重新载入</button></div></div>
+</div>

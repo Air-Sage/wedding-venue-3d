@@ -1,0 +1,5 @@
+.tour-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:13px;margin-bottom:6px}
+.tour-nav a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tour-nav a:focus-visible,.tour-nav a:hover{border-bottom-color:currentColor}
+@media(max-width:680px){.tour-nav{margin:0 0 2px;font-size:12px}.tour-nav a{padding:3px 0}.top .title h1{font-size:18px}.title .note{display:none}.title .facts{font-size:12px}}
+@media(max-height:470px){.tour-nav{margin:0}.title .note,.title .facts{display:none}}

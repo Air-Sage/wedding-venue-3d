@@ -1,625 +1,647 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>婚礼场地漫游</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>良辰 · 香槟色婚礼</title>
+
 <style>
-/* layout: the 3D view fills the screen; a title card and a switch card float at the top, the viewpoints run along the bottom */
-:root {
-  --scene: #e9e3d8;            /* ground behind the model */
-  --scene-dim: #17120d;        /* the same with the ceremony lighting on */
-  --panel: rgba(251, 247, 240, .88);
-  --ink: #2b2118;              /* espresso, like the lettering on the name board */
-  --muted: #7a6a58;
-  --line: rgba(43, 33, 24, .16);
-  --accent: #96703c;           /* champagne gold */
-  --accent-ink: #ffffff;
-  --gold: #a9853a;             /* the gold stands and chairs */
-  --wed: #8a6431;
-  --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+:root{--ink:#37231f;--copper:#95543e;--paper:#f9f5ef;--mahogany:#241b19;--blush:#ecd5bf;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif CN","SimSun",serif;--body:"PingFang SC","Microsoft Yahei",system-ui,sans-serif;--latin:"Baskerville","Georgia",serif;--line:#cbb7a68c;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px var(--body);-webkit-font-smoothing:antialiased}
+a,button{font:inherit;color:inherit;background:none;border:0;text-decoration:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:#b7866924}
+:focus-visible{outline:2px solid #c46848;outline-offset:4px}
+h1,h2,p,figure{margin:0}
+svg,img,video{display:block}
+svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.shell{width:min(1450px,90%);margin:auto}
+header{height:clamp(85px,8vw,114px);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:21px;align-items:center}
+.emblem{font:24px var(--serif);position:relative;color:#9b6546;display:grid;place-items:center;width:59px;height:47px}
+.emblem:before,.emblem:after{position:absolute;content:"";width:41px;height:41px;border:1px solid;border-radius:50%;top:2px;left:0}
+.emblem:after{left:auto;right:0}
+h1{font:400 36px var(--serif);letter-spacing:.16em}
+.tagline{font:italic 26px var(--latin);color:var(--copper);font-variant-ligatures:common-ligatures;letter-spacing:.01em;border-left:1px solid #c9b9ad;padding-left:25px;line-height:1.22}
+nav{display:flex;gap:clamp(20px,3.6vw,60px);align-items:center;font-size:15px}
+nav a,.mp4{display:flex;gap:9px;align-items:center;padding:10px 0;color:#624c41}
+nav a:hover,.mp4:hover{color:#ae5135}
+nav a:last-child{border-bottom:1px solid #a27454}
+.screen{display:grid;grid-template-columns:minmax(0,3.55fr) minmax(265px,1fr);background:var(--mahogany);color:#fff6ec}
+.player{position:relative;aspect-ratio:16/9;align-self:center;overflow:hidden;background:#110d0b}
+video{width:100%;height:100%;object-fit:contain}
+#start{--ps:clamp(44px,4.5vw,69px);position:absolute;inset:0;display:grid;place-content:center;background:linear-gradient(#17090401,#17090402 56%,#18070578);z-index:1}
+#start[hidden]{display:none}
+#start i{position:absolute;left:4%;bottom:6%;display:grid;place-items:center;width:var(--ps);aspect-ratio:1;border:1px solid #fffbf6ef;border-radius:50%;background:#260c0342;transition:background .32s,transform .32s;backdrop-filter:blur(6px)}
+#start svg{fill:#fffbf6;stroke:none;margin-left:4px}
+#start:hover i{background:#301b10a3;transform:scale(1.05)}
+#start .foot{position:absolute;left:calc(4% + var(--ps) + 14px);bottom:calc(6% + var(--ps)/2);transform:translateY(50%);font:14px var(--body);letter-spacing:.08em;text-shadow:0 1px 6px #371b0f}
+#issue{position:absolute;top:0;left:0;right:0;background:var(--mahogany);padding:15px;z-index:3;line-height:1.7;font-size:14px}
+#issue a{text-decoration:underline}
+.chapters{padding:clamp(15px,1.9vw,31px) clamp(20px,2.2vw,35px);display:flex;flex-direction:column;justify-content:center}
+.ch-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 1.3em;color:var(--blush)}
+.ch-title h2{font:400 clamp(19px,1.6vw,23px) var(--serif);letter-spacing:.1em}
+.ch-title span{font:italic 16px var(--latin);opacity:.86}
+#shots{flex:1;display:grid;grid-template-rows:repeat(8,1fr)}
+.chapter{position:relative;display:flex;align-items:center;gap:clamp(6px,.9vw,14px);border-top:1px solid #c49d802b;min-height:36px;color:#dfc9b8;text-align:left;transition:color .2s}
+.chapter .number{font:italic 15px var(--latin);color:#c49c80;min-width:18px}
+.chapter .name{font:400 clamp(15px,1.26vw,19px) var(--serif);letter-spacing:.07em}
+time{font:14px var(--latin);font-variant-numeric:tabular-nums;letter-spacing:.035em}
+.chapter time{margin-left:auto;color:#c5ae9b}
+.chapter[aria-current=true],.chapter:hover{color:#fff}
+.chapter[aria-current=true]:before{position:absolute;left:calc(-1 * clamp(20px,2.2vw,35px));height:64%;width:3px;background:#e7b486;content:""}
+.chapter[aria-current=true] time,.chapter:hover time{color:#ffe2c5}
+.note{display:flex;justify-content:space-between;align-items:baseline;color:#785e4f;gap:8px 24px;flex-wrap:wrap;padding:18px 0 22px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
+.note strong{font:400 20px var(--serif);color:var(--ink);letter-spacing:.09em}
+.note .spec{font:15px var(--latin);letter-spacing:.06em}
+section{margin-top:clamp(64px,6vw,98px);scroll-margin-top:28px}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:9px 32px;flex-wrap:wrap;margin-bottom:24px}
+.headtitle{display:flex;gap:21px;align-items:baseline}
+h2{font:400 clamp(28px,2.55vw,40px) var(--serif);letter-spacing:.09em}
+.en{font:italic clamp(21px,2vw,30px) var(--latin);color:var(--copper)}
+.heading p,.heading a{color:#735748;font-size:14px;line-height:1.7}
+#floor{position:relative;border:1px solid var(--line)}
+#floor img{width:100%;height:auto;display:block}
+.hot{position:absolute;display:block;transform:translate(-50%,-50%);border:1px solid transparent;transition:background .25s,border-color .25s}
+.dot{width:3.8%;min-width:27px;min-height:27px;aspect-ratio:1;border-radius:50%}
+.slot{width:42%;height:13.86%;border-radius:0}
+.hot:is(:hover,:focus-visible,[aria-current=true]){background:#b0694511;border-color:#a75c42a3}
+.dot:is(:hover,:focus-visible,[aria-current=true]){background:#f7ce9e29;box-shadow:0 0 0 5px #bf7e422f}
+#coursor{position:absolute;pointer-events:none;transform:translate(-50%,-50%);height:clamp(10px,1.16vw,18px);aspect-ratio:1;border-radius:100%;border:2px solid white;box-shadow:0 0 0 4px #9a413847;background:#882f26}
+.route-tools{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.route-tools button{color:var(--copper);font-size:15px;display:flex;align-items:center;gap:8px}
+.route-tools time{opacity:.85}
+.route-tools a{margin-left:auto;font:14px var(--body);color:var(--copper);border-bottom:1px solid var(--line);padding-bottom:3px}
+.gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 15px}
+.gallery button{grid-column:span 2;position:relative;text-align:left}
+.gallery button:nth-child(-n+2),.gallery button:nth-last-child(-n+2){grid-column:span 3}
+.gallery img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .45s}
+.photoshell{overflow:hidden;display:block}
+.gallery button:hover img{transform:scale(1.023)}
+.caption{display:flex;align-items:center;gap:13px;padding-top:9px;font:17px var(--serif)}
+.caption em{font:italic 15px var(--latin);color:#905938}
+.caption svg{margin-left:auto;color:#965d41}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px 48px;margin-top:62px;padding:29px 0 50px;border-top:1px solid var(--line);font-size:13px;color:#846754}
+footer p{line-height:1.8}
+footer a{color:var(--copper)}
+dialog{position:fixed;inset:0;background:#191312;color:#f5e4cd;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#191312}
+body:has(dialog[open]){overflow:hidden}
+.dtop,.dbot{display:flex;align-items:center;justify-content:space-between;min-height:62px;gap:16px;padding:0 2.5vw}
+.dtop{font:21px var(--serif)}
+.dtop .left{display:flex;gap:19px;align-items:center}
+.dtop #serial{font:italic 18px var(--latin);color:#caa586}
+.dialog-body{display:grid;grid-template-columns:65px minmax(0,1fr) 65px;flex:1;align-items:center;min-height:0}
+.dialog-body img{height:100%;min-height:0;max-height:100%;min-width:0;width:100%;object-fit:contain}
+.dialog-body button,.dtop button{width:46px;height:46px;display:grid;place-content:center;justify-self:center}
+.dbot button,.dbot a{font-size:15px;display:flex;gap:10px;align-items:center}
+.dbot button:hover,.dbot a:hover,dialog button:hover{color:#fff}
+@media(max-width:1020px){.tagline{display:none}.screen{grid-template-columns:minmax(0,3fr) minmax(215px,1fr)}.chapters{padding-block:12px}.ch-title{margin-bottom:10px}.chapter{min-height:30px}.chapter .name{font-size:15px}.chapter .number,.chapter time{font-size:13px}}
+@media(max-width:860px){.screen{display:block}.chapters{padding:14px 22px 22px}.ch-title{display:none}#shots{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);column-gap:29px}.chapter{min-height:43px;gap:9px}.chapter[aria-current=true]:before{left:-10px;width:2px;height:47%}.note{font-size:13px}.note .spec{display:none}.gallery{grid-template-columns:1fr 1fr;gap:19px 12px}.gallery button,.gallery button:nth-child(n){grid-column:span 1}.route-tools{gap:14px}.route-tools button{font-size:14px}.route-tools time{display:none}.dialog-body{grid-template-columns:43px 1fr 43px}.gallery .caption{font-size:16px}}
+@media(max-width:610px){.shell{width:91%}header{height:78px}.emblem{transform:scale(.78);margin-left:-6px;margin-right:-8px}.brand{gap:11px}h1{font-size:26px;letter-spacing:.1em}nav{gap:17px;font-size:13px}nav a:last-child{display:none}.screen{margin-left:-4.5vw;margin-right:-4.5vw}#start .foot{font-size:12px}.chapter .name{font:14px var(--body);letter-spacing:0}.chapter .number{font-size:12px;min-width:14px}.chapter time{font-size:12px}.chapter{gap:6px;min-height:44px}.chapters{padding:9px 20px 14px}#shots{column-gap:23px}.note{padding:16px 0;gap:5px}.note strong{font-size:18px}.heading{margin-bottom:15px}.heading p{font-size:13px}.headtitle{gap:12px}section{margin-top:48px}#floor{overflow:hidden;height:auto;aspect-ratio:814/939}#floor img{position:absolute;max-width:none;width:194.1%;top:-15.9%;left:-3.65%}#floor .slot{display:none}#course{display:none}.dot{min-height:34px;min-width:34px}.route-tools{gap:10px 19px}.route-tools a{margin-left:0;font-size:13px}.gallery{display:block}.gallery button{display:block;width:100%;margin-bottom:24px}.gallery .caption{padding-top:6px}.dtop,.dbot{padding:0 17px}.dialog-body{position:relative;display:block}.dialog-body img{position:absolute;inset:0}.dialog-body button{position:absolute;bottom:3%;z-index:2;background:#261f1cb3;border-radius:50%}#prev{left:10px}#next{right:10px}footer{margin-top:42px;padding-bottom:33px}.dtop{font-size:18px}.dtop #serial{font-size:15px}.dbot button,.dbot a{font-size:14px}.signoff{display:none}}
+@media(max-width:363px){.chapter .number{display:none}.chapter .name{font-size:13px}nav{gap:11px}}
+.dialog-body{grid-template-rows:minmax(0,1fr)}
+.dtop .actions{display:flex;align-items:center;gap:5px}
+.dtop #magnify{display:flex;align-items:center;gap:6px;width:auto;color:#efcfaa;font:14px var(--body);padding-inline:10px}
+#magnify[aria-pressed=true] .plus{display:none}
+#photoWindow{position:relative;min-width:0;min-height:0;align-self:stretch;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none;-webkit-user-select:none}
+#photoWindow img{position:absolute;inset:0;pointer-events:none;transform-origin:center}
+#photoWindow.detail{cursor:grab}
+#photoWindow.panning{cursor:grabbing}
+#photoWindow.easing img{transition:transform .22s ease-out}
+@media(max-width:610px){#photoWindow{position:absolute;inset:0}.dtop .actions{gap:0}.dtop #magnify{font-size:13px;padding-inline:5px}.dtop .left{gap:10px}.dtop{padding:0 7px 0 14px;gap:6px;font-size:16px}}
+@media(max-width:370px){.dtop #magnify span{display:none}.dtop #magnify{width:41px;justify-content:center}.dbot{gap:8px;padding:0 11px}.dbot button,.dbot a{font-size:13px;gap:6px}}
+@media(orientation:landscape) and (max-height:500px){.dtop,.dbot{min-height:42px}.dtop{font-size:17px}.dtop button{height:38px}.dbot a,.dbot button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+#light .heading{margin-bottom:20px}
+.folio{display:grid;grid-template-columns:minmax(0,3.6fr) minmax(258px,1fr);background:#f0e8dc}
+.split{--split:38%;position:relative;overflow:hidden;aspect-ratio:16/9;background:#392823;align-self:center;isolation:isolate;user-select:none;-webkit-user-select:none}
+.split img{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;object-fit:cover}
+.split #leftside{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.split:focus-within{outline:solid 2px var(--copper);outline-offset:3px}
+.split input{position:absolute;inset:0 -1px;width:calc(100% + 2px);height:100%;appearance:none;-webkit-appearance:none;margin:0;background:none;cursor:ew-resize;opacity:0;touch-action:pan-y;z-index:3}
+.split input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:2px;height:48px}
+.split input::-moz-range-thumb{border:0;width:2px;height:48px}
+.divider{position:absolute;left:var(--split);top:0;bottom:0;width:1px;background:white;pointer-events:none;box-shadow:0 2px 6px #3c120f52}
+.divider i{position:absolute;display:grid;place-items:center;top:50%;left:50%;transform:translate(-50%,-50%);height:44px;aspect-ratio:1;border:1px solid white;border-radius:50%;background:#f9f5efe8;color:#5b3826;box-shadow:0 1px 10px #2d19183d}
+.split u{position:absolute;top:19px;padding:7px 14px;color:white;background:#301a1396;font-size:13px;letter-spacing:.14em;text-decoration:none;pointer-events:none}
+#pa{left:19px}#pb{right:19px}
+.studytext{display:flex;flex-direction:column;padding:clamp(19px,2vw,33px);position:relative}
+.slabs{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.slabs button{font-size:14px;min-height:43px;border-bottom:1px solid var(--line);text-align:left;color:#7a5749}
+.slabs button[aria-pressed=true],.slabs button:hover{color:#371b12;border-color:#8b4c2a}
+.slabs button[aria-pressed=true]{font-weight:650}
+#plate{margin-block:auto;padding:22px 0}
+#plate h3{font:400 clamp(22px,2vw,30px) var(--serif);letter-spacing:.09em;margin:0 0 13px}
+#plate p{font-size:15px;line-height:1.9;color:#664938}
+#plate .optics{font-size:13px;margin-top:21px;color:#795641}
+#plateplay{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #a680667a;padding-top:16px;font-size:14px;color:var(--copper)}
+#plateplay:hover{color:#34160e}
+@media(max-width:1000px){
+ .folio{grid-template-columns:1fr}.studytext{padding:12px 20px 16px}.slabs{grid-template-columns:repeat(4,1fr)}.slabs button{text-align:center}.split{grid-row:1}#plate{padding:15px 0}#plate h3{display:none}#plate .optics{margin-top:6px}#plateplay{padding-top:12px}
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --scene: #1d1711; --scene-dim: #0e0b08; --panel: rgba(30, 24, 17, .84); --ink: #f3ece0; --muted: #b7a892; --line: rgba(243, 236, 224, .18);
-    --accent: #e0c48e; --accent-ink: #1b140c; --gold: #d8b566; --wed: #e6cfa0; color-scheme: dark }
+@media(max-width:740px){nav .lightlink{display:none}}
+@media(max-width:610px){
+ .studytext{padding:9px 14px 14px}.slabs{gap:0 7px;grid-template-columns:1fr 1fr 1fr 1.45fr}.slabs button{font-size:13px}
+ #light .headtitle{gap:10px}#light .en{font-size:19px}#plate p{font-size:14px}#plate .optics,#plateplay{font-size:13px}
+ .divider i{height:34px}.divider svg{width:23px}.split u{padding:4px 9px;font-size:11px;top:10px}#pa{left:10px}#pb{right:10px}
 }
-:root[data-theme="dark"] { --scene: #1d1711; --scene-dim: #0e0b08; --panel: rgba(30, 24, 17, .84); --ink: #f3ece0; --muted: #b7a892; --line: rgba(243, 236, 224, .18);
-  --accent: #e0c48e; --accent-ink: #1b140c; --gold: #d8b566; --wed: #e6cfa0; color-scheme: dark }
-
-html, body { height: 100%; }
-body { background: var(--scene); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overflow: hidden; }
-#app { position: relative; height: 100%; overflow: hidden; }
-#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
-#view.dragging { cursor: grabbing; }
-
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.top { position: absolute; top: 12px; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
-.top > * { pointer-events: auto; }
-.title { padding: 12px 16px 12px; max-width: 26rem; min-width: 0; }
-.title h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.45rem; letter-spacing: .04em; text-wrap: balance; }
-.title h1 small { display: inline-block; margin-left: .6em; padding: .1em .55em; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold);
-  font-family: var(--font-body); font-size: .72rem; font-weight: 500; letter-spacing: .08em; vertical-align: .25em; }
-.facts { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
-.facts b { color: var(--ink); font-weight: 600; }
-.note { margin: 6px 0 0; color: var(--muted); font-size: .76rem; }
-
-.switches { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: transparent; color: var(--muted); padding: 7px 14px; font: inherit; cursor: pointer; }
-.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-.toggles label { display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
-.toggles input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
-/* lighting: three presets, and sliders for fine tuning that stay folded away until asked for */
-.light { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); max-width: 19rem; }
-.light-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.light-head b { font-weight: 600; letter-spacing: .08em; }
-.light-head button { border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; }
-.seg.three { grid-template-columns: repeat(3, 1fr); }
-.seg.three button { padding: 7px 8px; white-space: nowrap; }
-.light-note { margin: 0; color: var(--muted); font-size: .76rem; }
-.fine { display: grid; grid-template-columns: auto minmax(6rem, 1fr) 3.6em; align-items: center; gap: 7px 10px; }
-.fine label { white-space: nowrap; }
-.fine input[type="range"] { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); }
-.fine output { text-align: right; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
-.fine .reset { grid-column: 1 / -1; justify-self: end; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 7px; padding: 5px 12px; font: inherit; cursor: pointer; }
-.fine .reset:disabled { color: var(--muted); cursor: default; opacity: .6; }
-
-.views { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; pointer-events: none;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.views .row { pointer-events: auto; display: flex; gap: 6px; padding: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.views .row::-webkit-scrollbar { display: none; }
-.views button { flex: none; border: 1px solid transparent; background: transparent; color: var(--ink); padding: 7px 13px; border-radius: 7px; font: inherit; cursor: pointer; white-space: nowrap; }
-.views button:hover { border-color: var(--line); }
-.views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.hint { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center; color: var(--muted); font-size: .8rem; pointer-events: none;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hint span { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-
-#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 9px; border-radius: 999px; font-size: .78rem;
-  background: var(--panel); border: 1px solid var(--line); color: var(--ink); font-variant-numeric: tabular-nums; will-change: transform; }
-.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 10px; background: var(--ink); opacity: .55; }
-.tag.wed { color: var(--wed); border-color: var(--wed); }
-
-#stick { position: absolute; left: max(22px, env(safe-area-inset-left, 0px)); bottom: 84px; width: 104px; height: 104px; border-radius: 50%; touch-action: none; }
-#stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--accent); opacity: .85; }
-
-#loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--scene); }
-#loading .box { width: min(20rem, 70vw); text-align: center; color: var(--muted); }
-#loading .bar { height: 3px; margin-top: 12px; background: var(--line); border-radius: 2px; overflow: hidden; }
-#loading .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-#loading.err .bar { display: none; }
-
-@media (max-width: 640px) {
-  .top { top: 8px; gap: 8px; }
-  .title { padding: 9px 12px; }
-  .title h1 { font-size: 1.15rem; }
-  .note { display: none; }
-  .switches { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 10px; gap: 8px 12px; width: 100%; }
-  .toggles { display: flex; flex-wrap: wrap; gap: 6px 12px; }
-  .light { flex: 1 1 100%; max-width: none; padding-top: 8px; }
-  .light-note { display: none; }
-  .hint { display: none; }
+#follow{display:inline-flex;gap:9px;align-items:center;min-height:32px;color:var(--copper);border-bottom:1px solid #b88a6f;letter-spacing:.04em;font-size:14px}
+#follow:hover,#follow:focus-visible{color:#442416}
+#follow svg{width:19px;height:19px}
+.chapters[hidden],#cameraPlan[hidden]{display:none}
+#cameraPlan{display:grid;grid-template-rows:auto minmax(160px,1fr) auto;padding:clamp(15px,1.9vw,31px) clamp(20px,2.2vw,35px);gap:clamp(9px,1.15vw,16px);color:var(--blush)}
+.camtitle,.camreadings,.camactions,.camphase{display:flex;align-items:center;justify-content:space-between}
+.camtitle h2{font:400 clamp(18px,1.5vw,23px) var(--serif);letter-spacing:.12em}
+.camtitle button,.camactions button{font-size:13px;color:#e5c6ab;padding:6px 0;white-space:nowrap}
+.camtitle button:hover,.camactions button:hover{color:#fff}
+.camDrawing{position:relative;min-height:0}
+#cameraDrawing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border:0}
+#cameraDrawing text{font:13px var(--serif);letter-spacing:1px;fill:#f2d7b9;stroke:none;text-anchor:middle}
+.camphase{font:400 clamp(17px,1.24vw,20px) var(--serif);color:#fff6e9}
+.camphase time{font:italic 17px var(--latin);color:#e8c7a7;font-variant-numeric:tabular-nums}
+.camreadings{font:14px var(--body);color:#dfc4af;gap:8px}
+.camreadings span{font-size:12px}
+.camreadings output{font:15px var(--latin);margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cameraRange{margin:4px 0;width:100%;height:22px;appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize;display:block;touch-action:pan-y}
+#cameraRange::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,#f7d3b0 var(--played,0%),#705647 var(--played,0%))}
+#cameraRange::-moz-range-track{height:2px;background:linear-gradient(90deg,#f7d3b0 var(--played,0%),#705647 var(--played,0%))}
+#cameraRange::-webkit-slider-thumb{margin-top:-5px;appearance:none;-webkit-appearance:none;width:12px;height:12px;border-radius:100%;background:#ffebce;box-shadow:0 0 0 3px #e7b97427}
+#cameraRange::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:100%;background:#ffebce}
+.camactions{border-top:1px solid #edd2b734;margin-top:11px;padding-top:6px}
+.camactions button{padding:5px 0}
+@media(min-width:861px) and (max-width:1120px){
+ #cameraPlan{padding:13px 16px;gap:5px;grid-template-rows:auto minmax(136px,1fr) auto}
+ .camreadings output{font-size:14px;margin-left:3px}.camactions{margin-top:6px;padding-top:3px}.camtitle h2{font-size:17px}
 }
-@media (prefers-reduced-motion: reduce) { #loading .bar i { transition: none; } }
-</style>
-</head>
+@media(max-width:860px){
+ #cameraPlan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;padding:18px clamp(17px,6vw,50px);column-gap:clamp(18px,6vw,60px);align-items:center}
+ .camDrawing{grid-column:1;grid-row:1 / 3;min-height:clamp(190px,45vw,264px);align-self:stretch}
+ .camtitle{grid-column:2;grid-row:1;align-self:end}
+ .caminfo{grid-column:2;grid-row:2;align-self:start}
+ .camtitle h2,.camphase{font-size:17px}
+}
+@media(max-width:610px){
+ #follow{font-size:13px;min-height:30px}
+ .note .musicline{order:3;flex-basis:100%}
+ #cameraPlan{grid-template-columns:1.08fr 1fr;column-gap:16px;padding:14px max(15px,4vw)}
+ .camtitle h2{font-size:16px;letter-spacing:.06em}
+ .camtitle button,.camactions button{font-size:12px}
+ .camtitle{border-bottom:1px solid #edd2b734;padding-bottom:5px}
+ .camphase time{font-size:15px}
+ .camphase{font-size:15px}
+ .camreadings{display:grid;gap:3px}
+ .camreadings span{display:flex;justify-content:space-between;gap:10px}
+ .camreadings output{font-size:15px}
+ .camactions{margin-top:8px;padding-top:4px}
+}
+
+.extras{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 18px}.extras a{color:var(--copper);padding-bottom:2px;border-bottom:1px solid #be9b7e88}.extras a:hover{border-color:currentColor}</style>
+<link rel="icon" type="image/svg+xml" href="assets/seal.svg"><meta name="theme-color" content="#f9f5ef"><meta name="description" content="良辰 · 60 秒婚礼空间影片。沿着香槟色花径入席，浏览十张 4K 布景图、灯光对照及 14 桌三维漫游。"><meta property="og:title" content="良辰 · 香槟色婚礼"><meta property="og:description" content="从对戒到双环舞台，一分钟走进婚礼。"><meta property="og:image" content="https://air-sage.github.io/wedding-venue-3d/assets/p/b8b49cd2ce8421f6.jpg"><meta property="og:type" content="website"><meta property="og:url" content="https://air-sage.github.io/wedding-venue-3d/"><meta name="twitter:card" content="summary_large_image"><style>
+/* The film is the front door. No external fonts, icons or tracking scripts. */
+#top nav {gap:clamp(15px,2.4vw,38px)}
+#top nav .tour-main{font-weight:500;letter-spacing:.04em;color:#88432f}
+#top nav .tour-main svg{width:18px;height:18px}
+#top .home{display:flex;border-bottom:0}
+#top a:focus-visible,footer a:focus-visible,.doors a:focus-visible,.quality:focus-within {outline:2px solid var(--copper);outline-offset:5px}
+.quality{display:inline-flex;align-items:center;color:var(--copper);gap:6px;font-size:14px}
+.quality select{background:transparent;color:var(--ink);padding:4px 1px;border:0;font:15px var(--latin);letter-spacing:.03em;cursor:pointer}
+.quality select:focus-visible{outline:0}
+.quality option{color:#39271f;background:#fff9f2}
+.doors{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:34px;border-bottom:1px solid var(--line);padding-block:30px;margin:0 auto}
+.doors a.big{font:400 clamp(22px,2.1vw,30px) var(--serif);color:var(--ink);letter-spacing:.07em;line-height:1.4}
+.doors .big span{color:var(--copper);font-size:19px}
+.doors p{margin:7px 0 0;color:#785c4c;font-size:14px;line-height:1.9}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 20px}
+.seats a{font-size:15px;line-height:1.55;padding:11px 0;position:relative}
+.seats a::after{content:"↗";font-size:13px;color:var(--copper);margin-left:.5em}
+.seats a:hover,.doors a.big:hover,footer a:hover,.route-tools a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.route-tools a + a{margin-left:0}
+footer p{flex-basis:100%;color:#795e4e}
+footer{gap:14px 28px}
+@media(max-width:965px){.doors{grid-template-columns:1fr;gap:12px}.doors p{margin-top:4px}.seats{gap:0 14px}}
+@media(max-width:800px){#top nav .small-optional{display:none}#top nav{font-size:14px}#top nav .tour-main svg{display:none}}
+@media(max-width:610px){#top nav {gap:15px;font-size:13px}.note{gap:6px 11px}.note .musicline{order:3;flex:1 1 auto;font-size:13px}.note .quality{order:4;gap:3px;font-size:13px}.quality select{font-size:14px}.note #follow{margin-left:auto}.doors{padding-block:23px;margin-top:0}.doors p{font-size:13px;line-height:1.75}.seats a{font-size:14px;padding:10px 0}.seats a::after{display:none}.seats{gap:0 9px}footer{gap:21px}.doors .big span{font-size:16px}#top nav .mobile-hide{display:none}}
+@media(max-width:400px){#top nav{gap:12px}.seats{gap:0 6px}.seats a{font-size:13px}}
+@media(max-width:367px){#top nav .narrow-hide{display:none}#top nav{gap:15px}.note .musicline{font-size:12px}.seats{grid-template-columns:1fr 1fr 1fr}#top nav a.home{display:flex}}
+
+</style></head>
 <body>
-
-
-<div id="app">
-  <canvas id="view" tabindex="0" aria-label="婚礼场地三维视图"></canvas>
-  <div id="labels" aria-hidden="true"></div>
-
-  <div class="top">
-    <header class="card title">
-      <h1>婚礼场地漫游<small>香槟金方案</small></h1>
-      <p class="facts"><span>宴会厅 <b id="f-hall">14 × 26 m</b></span><span>圆桌 <b id="f-tables">24 桌 · 240 位</b></span><span>T台 <b id="f-t">2 × 10 m</b></span><span>留影区 <b id="f-p">3 × 5 m</b></span></p>
-      <p class="note">尺寸由现场照片推算，桌位与花艺为示意，施工前请现场复核。</p>
-    </header>
-    <div class="card switches">
-      <div class="seg" role="radiogroup" aria-label="浏览方式">
-        <button type="button" id="m-orbit" role="radio" aria-checked="true">环绕</button>
-        <button type="button" id="m-walk" role="radio" aria-checked="false">漫游</button>
-      </div>
-      <div class="toggles">
-        <label><input type="checkbox" id="t-wed" checked>婚礼布置</label>
-        <label><input type="checkbox" id="t-ceil" checked>天花</label>
-        <label><input type="checkbox" id="t-tags" checked>尺寸标注</label>
-        <label><input type="checkbox" id="t-door" checked>打开厅门</label>
-      </div>
-      <div class="light">
-        <div class="light-head"><b>灯光</b><button type="button" id="l-more" aria-expanded="false" aria-controls="l-fine">细调</button></div>
-        <div class="seg three" role="radiogroup" aria-label="灯光方案" id="l-presets"></div>
-        <p class="light-note" id="l-note"></p>
-        <div class="fine" id="l-fine" hidden>
-          <label for="l-house">场灯</label><input type="range" id="l-house" min="0" max="100" step="1"><output id="o-house" for="l-house"></output>
-          <label for="l-glow">灯槽与水晶灯</label><input type="range" id="l-glow" min="0" max="100" step="1"><output id="o-glow" for="l-glow"></output>
-          <label for="l-spots">花艺追光</label><input type="range" id="l-spots" min="0" max="200" step="5"><output id="o-spots" for="l-spots"></output>
-          <label for="l-kelvin">追光色温</label><input type="range" id="l-kelvin" min="2700" max="5000" step="100"><output id="o-kelvin" for="l-kelvin"></output>
-          <label for="l-spark">星光与烛光</label><input type="range" id="l-spark" min="0" max="200" step="5"><output id="o-spark" for="l-spark"></output>
-          <label for="l-led">LED 屏</label><input type="range" id="l-led" min="0" max="120" step="2"><output id="o-led" for="l-led"></output>
-          <label for="l-expo">整体曝光</label><input type="range" id="l-expo" min="-1" max="1" step="0.1"><output id="o-expo" for="l-expo"></output>
-          <button type="button" class="reset" id="l-reset" disabled>恢复这个方案</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hint"><span id="hint">拖动旋转 · 滚轮缩放 · 右键平移</span></div>
-  <nav class="views" aria-label="视角">
-    <div class="card row" id="views">
-      <button type="button" data-view="bird" aria-pressed="true">鸟瞰</button>
-      <button type="button" data-view="aisle" aria-pressed="false">花门入场</button>
-      <button type="button" data-view="tstage" aria-pressed="false">T台</button>
-      <button type="button" data-view="stage" aria-pressed="false">舞台回望</button>
-      <button type="button" data-view="tables" aria-pressed="false">宾客席</button>
-      <button type="button" data-view="photo" aria-pressed="false">留影区</button>
-      <button type="button" data-view="signin" aria-pressed="false">签到区</button>
-      <button type="button" data-view="foyer" aria-pressed="false">前厅走廊</button>
-    </div>
-  </nav>
-  <div id="stick" class="card" hidden><i></i></div>
-
-  <div id="loading"><div class="box"><div id="load-text">正在载入场地模型…</div><div class="bar"><i id="load-bar"></i></div></div></div>
+<div class="shell">
+<header id="top">
+<div class="brand"><div class="emblem" aria-hidden="true">囍</div><h1>良辰</h1><span class="tagline">The Wedding</span></div>
+<nav aria-label="页面">
+<a class="tour-main" href="tour/#aisle"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 10v10M3 7l9 5 9-5"/></svg>3D 漫游</a>
+<a class="small-optional" href="#route">入席动线</a>
+<a class="narrow-hide" href="#photos">4K 图集</a>
+<a href="lighting/">布光对照</a>
+<a class="mobile-hide" href="https://github.com/Air-Sage/wedding-venue-3d/releases/download/v2026.12.14/liangchen-1080p.mp4">保存原片 ↓</a></nav>
+</header>
+<main>
+<div class="screen" id="film">
+<div class="player">
+<video controls playsinline preload="metadata" poster="assets/p/b8b49cd2ce8421f6.jpg" id="movie" aria-label="良辰，香槟色婚礼空间穿越影片" src="media/film-1080.mp4"></video>
+<button id="start" hidden aria-label="播放影片"><i><svg viewBox="0 0 32 32" height="42%" width="42%"><path d="M6 3 L28 16 L6 29 Z"/></svg></i><span class="foot">播放影片　/　01:00</span></button>
+<p hidden id="issue">影片暂时无法载入，试试<a href="media/film-1080.mp4">打开视频文件</a>。</p>
 </div>
+<div class="chapters"><div class="ch-title"><h2>镜头目录</h2><span>Chapters</span></div><div id="shots"></div></div>
 
-<script type="module">
-// three.js r180 and its add-ons are served from ./lib; the add-ons import the same local module, so no import map is needed
-import * as THREE from './lib/three.module.min.js';
-import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from './lib/jsm/loaders/DRACOLoader.js';
-import { OrbitControls } from './lib/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from './lib/jsm/environments/RoomEnvironment.js';
+<aside id="cameraPlan" aria-label="入席镜头的摄影机走位" hidden>
+  <div class="camtitle"><h2>入席运镜</h2><button id="closePlan" type="button">返回目录</button></div>
+  <figure class="camDrawing">
+    <svg id="cameraDrawing" viewBox="-3 0 243 277" role="img" aria-labelledby="mapAlt">
+      <title id="mapAlt">摄影机从签到区经厅门和花门，沿花径向主舞台移动。扇形表示镜头朝向。</title>
+      <defs><radialGradient id="beam" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="49"><stop stop-color="#ffe0b9" stop-opacity=".95"/><stop offset="1" stop-color="#e5ab76" stop-opacity=".06"/></radialGradient></defs>
+      <rect x="7" y="8" width="223" height="260" fill="#2d211e" stroke="none"/>
+      <path d="M148.5 8H7V268H148.5M148.5 8V31.5M148.5 49.5V96.5M148.5 114.5V161.5M148.5 179.5V226.5M148.5 244.5V268 M230 8V64 M230 82V194 M230 212V268" stroke="#b39780" stroke-width="1.35"/>
+      <path d="M148.5 226.5h-9m9 18h-9" stroke="#ad7955"/>
+      <rect x="34" y="8" width="86" height="20" fill="#614431" stroke="#f0c89d" stroke-width=".9"/>
+      <path d="M67 28H87V128H67Z" fill="#5d4131" stroke="#ba9376" stroke-width=".8"/>
+      <path d="M67 128V239M87 128V239" stroke="#8b6a53" stroke-width=".8"/>
+      <path d="M70 239h-11m25 0h11" stroke="#e8b285" stroke-width="3.8"/>
+      <g><g transform="translate(44.00 56.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(44.00 108.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(44.00 160.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(44.00 212.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(24.50 82.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(24.50 134.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(24.50 186.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(110.00 56.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(110.00 108.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(110.00 160.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(110.00 212.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(129.50 82.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(129.50 134.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g><g transform="translate(129.50 186.00)"><circle r="9.1" fill="#533d32" stroke="#ba9070" stroke-width=".86"/><circle r="11.0" stroke-width="1.8" stroke="#b19279" stroke-dasharray="1.15 5.76" stroke-linecap="round"/><circle r="2.6" fill="#d3ab88" stroke="none"/></g></g>
+      <rect x="200" y="113" width="30" height="50" fill="#594032" stroke="#956f58" stroke-width="1"/>
+      <rect x="156" y="185" width="8" height="28" fill="#976e55" stroke="#ab8262" stroke-width="1"/>
+      <text x="77" y="23">主舞台</text><text x="186" y="60">前厅</text><text x="189" y="204">签到</text><text x="31" y="243">花门</text>
+      <text x="215" y="135">留</text><text x="215" y="150">影</text>
+      <path d="M206.600,196.500 L206.473,196.827 L206.346,197.154 L206.219,197.481 L206.092,197.810 L205.964,198.139 L205.836,198.469 L205.707,198.801 L205.578,199.134 L205.448,199.470 L205.317,199.807 L205.186,200.147 L205.053,200.490 L204.919,200.835 L204.784,201.184 L204.648,201.536 L204.511,201.891 L204.372,202.250 L204.232,202.614 L204.090,202.981 L203.947,203.353 L203.801,203.730 L203.654,204.112 L203.505,204.499 L203.354,204.892 L203.201,205.290 L203.045,205.695 L202.888,206.105 L202.727,206.522 L202.565,206.946 L202.400,207.377 L202.232,207.815 L202.062,208.260 L201.888,208.713 L201.712,209.173 L201.533,209.642 L201.351,210.119 L201.165,210.605 L200.976,211.100 L200.784,211.603 L200.589,212.116 L200.389,212.636 L200.184,213.163 L199.974,213.697 L199.759,214.237 L199.537,214.781 L199.308,215.330 L199.072,215.882 L198.829,216.437 L198.577,216.993 L198.317,217.551 L198.047,218.109 L197.767,218.666 L197.477,219.223 L197.176,219.777 L196.864,220.329 L196.540,220.877 L196.204,221.422 L195.855,221.961 L195.493,222.494 L195.117,223.021 L194.726,223.541 L194.321,224.052 L193.900,224.555 L193.463,225.049 L193.010,225.532 L192.540,226.004 L192.052,226.464 L191.547,226.912 L191.023,227.346 L190.481,227.766 L189.919,228.172 L189.339,228.564 L188.742,228.941 L188.128,229.305 L187.497,229.655 L186.851,229.991 L186.191,230.314 L185.517,230.625 L184.829,230.922 L184.129,231.206 L183.417,231.479 L182.694,231.738 L181.960,231.986 L181.217,232.222 L180.464,232.446 L179.704,232.659 L178.936,232.861 L178.161,233.051 L177.380,233.231 L176.593,233.400 L175.802,233.558 L175.007,233.706 L174.208,233.844 L173.407,233.972 L172.604,234.091 L171.800,234.200 L170.995,234.300 L170.190,234.391 L169.384,234.474 L168.578,234.550 L167.772,234.619 L166.965,234.681 L166.157,234.738 L165.349,234.790 L164.540,234.837 L163.730,234.881 L162.920,234.921 L162.110,234.959 L161.299,234.994 L160.487,235.029 L159.674,235.062 L158.861,235.095 L158.047,235.129 L157.233,235.163 L156.417,235.200 L155.601,235.238 L154.785,235.279 L153.967,235.324 L153.149,235.373 L152.330,235.426 L151.510,235.484 L150.689,235.549 L149.868,235.619 L149.045,235.697 L148.222,235.783 L147.398,235.876 L146.573,235.979 L145.747,236.090 L144.921,236.211 L144.093,236.342 L143.266,236.483 L142.438,236.633 L141.609,236.794 L140.781,236.966 L139.952,237.148 L139.124,237.341 L138.295,237.545 L137.467,237.761 L136.639,237.988 L135.812,238.228 L134.985,238.479 L134.159,238.743 L133.334,239.019 L132.509,239.308 L131.686,239.611 L130.863,239.926 L130.042,240.255 L129.222,240.597 L128.404,240.954 L127.587,241.324 L126.772,241.709 L125.958,242.108 L125.147,242.520 L124.337,242.944 L123.530,243.379 L122.724,243.823 L121.921,244.276 L121.121,244.736 L120.323,245.202 L119.527,245.673 L118.735,246.147 L117.945,246.625 L117.159,247.103 L116.375,247.582 L115.595,248.060 L114.819,248.536 L114.045,249.008 L113.276,249.476 L112.510,249.939 L111.748,250.395 L110.990,250.843 L110.237,251.282 L109.487,251.710 L108.742,252.128 L108.001,252.533 L107.265,252.924 L106.533,253.300 L105.807,253.662 L105.084,254.008 L104.367,254.340 L103.653,254.655 L102.945,254.955 L102.240,255.239 L101.541,255.507 L100.845,255.758 L100.154,255.992 L99.468,256.209 L98.785,256.409 L98.107,256.591 L97.434,256.756 L96.764,256.903 L96.099,257.031 L95.437,257.141 L94.780,257.232 L94.127,257.304 L93.479,257.357 L92.834,257.390 L92.193,257.404 L91.557,257.398 L90.925,257.372 L90.300,257.326 L89.683,257.260 L89.073,257.174 L88.471,257.068 L87.880,256.942 L87.299,256.796 L86.730,256.630 L86.172,256.444 L85.628,256.237 L85.098,256.011 L84.583,255.764 L84.084,255.497 L83.602,255.210 L83.137,254.902 L82.690,254.574 L82.263,254.226 L81.856,253.857 L81.470,253.468 L81.106,253.059 L80.762,252.630 L80.439,252.182 L80.135,251.715 L79.849,251.230 L79.582,250.729 L79.330,250.211 L79.095,249.677 L78.875,249.128 L78.669,248.564 L78.476,247.987 L78.296,247.396 L78.128,246.792 L77.971,246.177 L77.823,245.550 L77.685,244.913 L77.555,244.265 L77.432,243.608 L77.316,242.943 L77.206,242.269 L77.101,241.588 L77.000,240.900 L76.902,240.206 L76.808,239.506 L76.717,238.800 L76.629,238.089 L76.545,237.372 L76.464,236.651 L76.386,235.924 L76.311,235.193 L76.240,234.458 L76.173,233.718 L76.108,232.974 L76.048,232.227 L75.990,231.476 L75.936,230.721 L75.886,229.964 L75.839,229.203 L75.795,228.440 L75.755,227.674 L75.718,226.907 L75.685,226.137 L75.656,225.365 L75.630,224.591 L75.607,223.817 L75.588,223.041 L75.573,222.264 L75.561,221.486 L75.553,220.707 L75.549,219.929 L75.548,219.150 L75.550,218.371 L75.557,217.593 L75.567,216.815 L75.581,216.038 L75.598,215.262 L75.620,214.487 L75.644,213.713 L75.673,212.941 L75.704,212.169 L75.739,211.399 L75.776,210.630 L75.817,209.861 L75.860,209.094 L75.906,208.328 L75.954,207.563 L76.004,206.800 L76.056,206.037 L76.110,205.275 L76.166,204.514 L76.224,203.754 L76.283,202.995 L76.344,202.237 L76.405,201.480 L76.468,200.724 L76.531,199.969 L76.595,199.214 L76.660,198.461 L76.725,197.708 L76.791,196.956 L76.856,196.205 L76.922,195.455 L76.987,194.706 L77.052,193.957 L77.117,193.209 L77.180,192.462 L77.244,191.716 L77.306,190.970 L77.367,190.225 L77.427,189.481 L77.485,188.737 L77.542,187.994 L77.597,187.252 L77.650,186.510 L77.702,185.769 L77.751,185.029 L77.798,184.289 L77.842,183.550 L77.884,182.811 L77.923,182.072 L77.960,181.335 L77.993,180.597 L78.023,179.861 L78.049,179.124 L78.072,178.388 L78.092,177.653 L78.108,176.918 L78.120,176.183 L78.128,175.449 L78.132,174.715 L78.133,173.982 L78.131,173.249 L78.125,172.517 L78.117,171.785 L78.105,171.053 L78.090,170.322 L78.072,169.591 L78.052,168.861 L78.028,168.132 L78.003,167.403 L77.974,166.674 L77.944,165.946 L77.911,165.218 L77.876,164.491 L77.839,163.765 L77.800,163.039 L77.759,162.313 L77.717,161.588 L77.673,160.864 L77.627,160.140 L77.580,159.417 L77.532,158.694 L77.482,157.972 L77.432,157.250 L77.380,156.530 L77.328,155.809 L77.274,155.089 L77.220,154.370 L77.166,153.652 L77.111,152.934 L77.056,152.217 L77.000,151.500 L76.944,150.784 L76.888,150.069 L76.833,149.354 L76.777,148.640 L76.722,147.926 L76.667,147.213 L76.613,146.501 L76.559,145.789 L76.506,145.078 L76.454,144.367 L76.403,143.657 L76.353,142.947 L76.304,142.238 L76.257,141.530 L76.211,140.821 L76.166,140.114 L76.123,139.407 L76.082,138.700 L76.043,137.994 L76.005,137.288 L75.970,136.582 L75.937,135.877 L75.907,135.173 L75.878,134.468 L75.853,133.764 L75.830,133.061 L75.809,132.358 L75.792,131.655 L75.778,130.953 L75.766,130.251 L75.758,129.549 L75.754,128.847 L75.752,128.146 L75.755,127.445 L75.761,126.744 L75.770,126.044 L75.784,125.344 L75.802,124.644 L75.823,123.944 L75.849,123.245 L75.878,122.546 L75.911,121.847 L75.948,121.149 L75.988,120.451 L76.031,119.754 L76.077,119.057 L76.126,118.361 L76.178,117.665 L76.232,116.971 L76.289,116.277 L76.348,115.583 L76.409,114.891 L76.472,114.199 L76.537,113.509 L76.604,112.819 L76.672,112.130 L76.741,111.443 L76.812,110.756 L76.884,110.071 L76.956,109.387 L77.030,108.704 L77.104,108.022 L77.178,107.342 L77.253,106.663 L77.328,105.985 L77.403,105.309 L77.477,104.635 L77.552,103.962 L77.626,103.291 L77.699,102.621 L77.772,101.953 L77.843,101.287 L77.914,100.622 L77.983,99.960 L78.051,99.299 L78.117,98.640 L78.182,97.984 L78.245,97.329 L78.306,96.676 L78.365,96.026 L78.423,95.378 L78.478,94.734 L78.531,94.092 L78.583,93.453 L78.632,92.817 L78.679,92.185 L78.725,91.557 L78.768,90.933 L78.810,90.313 L78.849,89.697 L78.887,89.085 L78.922,88.478 L78.955,87.877 L78.986,87.280 L79.015,86.688 L79.042,86.102 L79.067,85.521 L79.090,84.947 L79.110,84.378 L79.129,83.815 L79.145,83.259 L79.159,82.710 L79.170,82.167 L79.180,81.631 L79.187,81.103 L79.192,80.582 L79.195,80.068 L79.196,79.562 L79.194,79.064 L79.190,78.574 L79.183,78.093 L79.175,77.620 L79.163,77.155 L79.150,76.700 L79.134,76.254 L79.116,75.816 L79.096,75.387 L79.073,74.966 L79.049,74.553 L79.022,74.147 L78.994,73.749 L78.964,73.358 L78.932,72.973 L78.898,72.595 L78.863,72.223 L78.827,71.856 L78.788,71.496 L78.749,71.140 L78.708,70.789 L78.666,70.442 L78.624,70.100 L78.579,69.762 L78.535,69.427 L78.489,69.096 L78.442,68.768 L78.395,68.442 L78.347,68.119 L78.298,67.798 L78.249,67.479 L78.200,67.161 L78.150,66.845 L78.100,66.530 L78.050,66.215" stroke="#c8a587" stroke-dasharray="2.8 3.4" stroke-width="1.8" id="trail"/>
+      <path id="travelled" fill="none" stroke="#ffdbab" stroke-width="2.4"/>
+      <g id="bearing"><path id="viewFan" fill="url(#beam)" stroke="#f7cc92" stroke-opacity=".57" stroke-width=".85"/><circle r="6" fill="#fbe7c9" stroke="#583725" stroke-width="2.1"/><circle r="1.8" fill="#9d4d34" stroke="none"/></g>
+    </svg>
+  </figure>
+  <div class="caminfo">
+    <div class="camphase"><span id="phaseName">签到区</span><time id="camAt">00:15.0</time></div>
+    <input type="range" min="0" max="503" step="1" value="0" id="cameraRange" aria-label="沿入席镜头逐帧查看">
+    <div class="camreadings"><span>焦距<output id="lensNow"></output></span><span>机高<output id="heightNow"></output></span></div>
+    <div class="camactions"><button id="rerun" type="button">从头看入席</button><button id="onRail" type="button">暂停</button></div>
+  </div>
+</aside>
 
-const $ = (id) => document.getElementById(id);
-const canvas = $('view');
-// The model is built in metres with x = east, y = north, z = up; in the page y is up and north is -z.
-const B = (x, y, z) => new THREE.Vector3(x, z, -y);
-
-// ---------------------------------------------------------------- renderer, scene, light
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.toneMapping = THREE.NeutralToneMapping;        // keeps the warm colours of flowers and light (ACES washed them to white)
-renderer.toneMappingExposure = 0.9;
-const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // soft, even light that also reaches indoors
-const hemi = new THREE.HemisphereLight(0xffffff, 0xc9c1b2, 0.6); scene.add(hemi);
-const key = new THREE.DirectionalLight(0xfff3e2, 1.25);                      // no shadows: it only shades faces by their direction,
-key.position.set(-5, 14, 8); scene.add(key);                                 // so white chairs and cloths keep their shape
-// Lighting follows the same numbers as the renders (lighting.json, carried in model/summary.json): three presets, and sliders
-// that change single numbers. The page has no bounced light, so the venue's own lamps are stood in for by the even light
-// above (its level follows house lights + coves + lamp glow), and the decorator's spots are real spot lights without shadows.
-const spots = [], glowMats = [];
-const fairies = [];                                  // the fairy lights: glowing points
-const show = { wedding: true, ceiling: true, tags: true, doors: true };
-const WED = '婚礼布置_占位';
-let LIGHTS = { default: 'banquet', presets: {
-  banquet:  { label: '喜宴暖金', house: 0.09, house_kelvin: 3000, fixtures: 0.28, cove: 0.30, spots: 1, spot_kelvin: 3300, led: 0.78, candles: 1.5, fairy: 1, petal_glow: 0.05, windows: 'dusk' },
-  ceremony: { label: '仪式追光', house: 0.035, house_kelvin: 4600, fixtures: 0.05, cove: 0.045, spots: 1, spot_kelvin: 3500, led: 0.72, candles: 1, fairy: 0.9, petal_glow: 0.05, windows: 'dusk' },
-  bright:   { label: '全场亮灯', house: 1, house_kelvin: 4600, fixtures: 1, cove: 1, spots: 0, spot_kelvin: 3500, led: 0.6, candles: 0.3, fairy: 0.35, petal_glow: 0, windows: 'day' } } };
-let st = {}, preset = '', exported = null, dimScene = true;
-const kelvin = (k) => { const w = Math.min(1.25, Math.max(0, (5000 - k) / 2300)); return [1, 0.97 - 0.23 * w, 0.93 - 0.46 * w]; };   // as a camera sees it after white balance
-const WHITE = [1, 1, 1], KEY = [1, 0.89, 0.76], GROUND = [0.584, 0.533, 0.445];
-const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-function addSpot(pos, target, candela, angle, group) {
-  const l = new THREE.SpotLight(0xffdcb0, 0, 0, angle, 1.0, 1.7); l.position.copy(pos); l.target.position.copy(target);
-  l.userData = { cd: candela, group }; scene.add(l, l.target); spots.push(l);
+</div>
+<div class="note"><strong>香槟色婚礼</strong><span class="musicline">钢琴与弦乐配乐《良辰》</span><label class="quality">画质<select id="resolution" aria-label="影片画质"><option value="1080">1080p</option><option value="720">720p</option></select></label><button id="follow" type="button" aria-pressed="false" aria-controls="cameraPlan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 0 6 0 3 3 0 0 0-6 0m12-12a3 3 0 0 0 6 0 3 3 0 0 0-6 0M6 15v-3a6 6 0 0 1 6-6h3M9 18h8m-3-3 3 3-3 3"/></svg><span>查看入席运镜</span></button></div>
+<section class="doors" id="tour" aria-label="十四桌婚礼漫游">
+<div><a class="big" href="tour/#aisle">走进香槟婚礼 <span>↗</span></a>
+<p>在 14 桌布景中自由走动，切换灯光或俯看动线。<br>漫游用于核对空间，花艺和光影以影片为准。</p></div>
+<div class="seats"><a href="tour/#bird">俯看布局</a><a href="tour/#foyer">前厅入口</a><a href="tour/#photo">珍珠留影</a><a href="tour/#signin">签到迎宾</a><a href="tour/#aisle">花门入席</a><a href="tour/#tables">宾客席间</a><a href="tour/#tstage">花径与 T 台</a><a href="tour/#stage">舞台回望</a></div></section>
+<section id="route">
+<div class="heading"><div class="headtitle"><h2>入席动线</h2><span class="en">The Procession</span></div><p>选择图中编号，播放对应位置的镜头。</p></div>
+<div id="floor"><img loading="lazy" src="assets/route.jpg" width="3160" height="2368" alt="从签到区经四号门进入宴会厅，绕过花门，沿 T 台向主舞台推进的长镜头"><div id="coursor" hidden></div></div>
+<div class="route-tools"><a href="assets/route.jpg" target="_blank" rel="noopener">完整动线图 ↗</a><a href="take/">21 秒独立运镜 ↗</a></div>
+</section>
+<section id="photos">
+<div class="heading"><div class="headtitle"><h2>布景图集</h2><span class="en">Still Frames</span></div><p class="extras">10 张 4K 原图<a download="良辰_三处布景.jpg" href="assets/venues.jpg">保存三处布景长图 ↓</a></p></div>
+<div class="gallery"></div>
+</section>
+<section id="light">
+<div class="heading"><div class="headtitle"><h2>同机位对照</h2><span class="en">Light &amp; Surface</span></div><p class="extras">拖动分界线对照细节<a href="lighting/" target="_blank" rel="noopener">比较三种布光 ↗</a></p></div>
+<div class="folio">
+<div class="split" id="compare">
+ <img width="1264" height="711" id="rightside" loading="lazy" alt="">
+ <img width="1264" height="711" id="leftside" loading="lazy" alt="">
+ <u id="pa">初稿</u><u id="pb">摄影版</u>
+ <span aria-hidden="true" class="divider"><i><svg viewBox="0 0 32 24" width="28" height="24"><path d="M11 6l-6 6 6 6M21 6l6 6-6 6"/></svg></i></span>
+ <input type="range" min="0" max="100" step=".1" value="38" aria-label="调整左侧初稿与右侧摄影版的显示比例" id="splitter">
+</div>
+<div class="studytext">
+ <div class="slabs" role="group" aria-label="选择对照位置"></div>
+ <div id="plate" aria-live="polite"><h3></h3><p id="caption"></p><p class="optics"></p></div>
+ <button id="plateplay">播放这个镜头 <span></span></button>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<p>根据现场照片重建的婚礼设计预演。T 台长 10 米、宽 2 米，留影区按宽 5 米、深 3 米设计。门位和通道请以现场复核为准。</p>
+<a href="https://github.com/Air-Sage/wedding-venue-3d/releases/download/v2026.12.14/liangchen-1080p.mp4">全高清原片 · 248 MB ↓</a>
+<a href="media/film-720.mp4" download="良辰_手机分享_720p.mp4">手机分享版 ↓</a>
+<a href="https://github.com/Air-Sage/wedding-venue-3d/releases/download/v2026.12.14/liangchen-offline.zip">离线影集 · 299 MB ↓</a>
+<a href="assets/lighting.jpg" download="良辰_主舞台三种布光.jpg">布光长图 ↓</a>
+<a href="classic.html">24 桌初稿 ↗</a><a href="#top">回到片头 ↑</a>
+</footer>
+</div>
+<dialog aria-label="查看布景大图" id="viewer">
+<div class="dtop"><div class="left"><span id="serial"></span><span id="title"></span></div>
+<div class="actions">
+<button id="magnify" type="button" aria-label="放大查看细节" aria-controls="photoWindow" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6.5 10h7"/><path class="plus" d="M10 6.5v7"/></svg><span>放大</span></button>
+<button id="close" aria-label="关闭"><svg viewBox="0 0 24 24" width="26" height="26"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+</div></div>
+<div class="dialog-body">
+<button id="prev" aria-label="上一张"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M16 4 8 12l8 8"/></svg></button>
+<div id="photoWindow"><img id="enlarge" draggable="false" alt=""></div>
+<button id="next" aria-label="下一张"><svg width="28" height="28" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button>
+</div>
+<div class="dbot"><button id="go">播放对应镜头 <time id="position"></time></button><a id="save" download>保存 4K 原图 ↓</a></div>
+</dialog>
+<script>
+const $=selector=>document.querySelector(selector)
+const movie=$('#movie'),start=$('#start'),viewer=$('#viewer'),floor=$('#floor'),dot=$('#coursor')
+const clips=[[0,'对戒'],[4.5,'留影区'],[10.5,'签到桌'],[15,'入席长镜头'],[36,'烛光席间'],[40.5,'桌花掠影'],[45,'舞台回望'],[51,'双环主舞台']]
+const photos=[{"file": "assets/4k/01.jpg", "label": "双环主舞台", "time": 54.5, "frame": 1309, "src": "assets/p/bca299376b792311.jpg"}, {"file": "assets/4k/02.jpg", "label": "珍珠留影区", "time": 9.0, "frame": 217, "src": "assets/p/14b74e30e3fa9e38.jpg"}, {"file": "assets/4k/03.jpg", "label": "签到与入场", "time": 15.5, "frame": 373, "src": "assets/p/bbd95c7985cf71ef.jpg"}, {"file": "assets/4k/04.jpg", "label": "宴会厅全景", "time": 25.166666666666668, "frame": 605, "src": "assets/p/bde01f22c5750681.jpg"}, {"file": "assets/4k/05.jpg", "label": "花径与T台", "time": 28.916666666666668, "frame": 695, "src": "assets/p/65da7a717d595b69.jpg"}, {"file": "assets/4k/06.jpg", "label": "桌花与水晶灯", "time": 41.666666666666664, "frame": 1001, "src": "assets/p/125e5489342a2748.jpg"}, {"file": "assets/4k/07.jpg", "label": "舞台回望", "time": 49.0, "frame": 1177, "src": "assets/p/97dd17ea24cf99ab.jpg"}, {"file": "assets/4k/08.jpg", "label": "对戒", "time": 2.9166666666666665, "frame": 71, "src": "assets/p/56d7422db642936f.jpg"}, {"file": "assets/4k/09.jpg", "label": "烛光席间", "time": 38.25, "frame": 919, "src": "assets/p/445243e8c6a771d1.jpg"}, {"file": "assets/4k/10.jpg", "label": "双喜与金线", "time": 57.75, "frame": 1387, "src": "assets/p/40bf41fd5831073c.jpg"}],spots=[[727.68, 810.05, "迎宾", 15.0], [612.84, 934.46, "入厅", 19.0], [300.0, 956.57, "过花门", 25.0], [303.47, 718.84, "循花径", 29.0], [305.22, 469.99, "近舞台", 33.5]],trace=[[727.68, 810.05], [726.84, 812.21], [726.0, 814.37], [725.16, 816.55], [724.31, 818.74], [723.45, 820.96], [722.57, 823.22], [721.69, 825.51], [720.79, 827.84], [719.87, 830.22], [718.92, 832.67], [717.96, 835.17], [716.97, 837.74], [715.95, 840.39], [714.9, 843.12], [713.82, 845.94], [712.7, 848.86], [711.55, 851.87], [710.36, 854.99], [709.12, 858.23], [707.84, 861.58], [706.51, 865.04], [705.1, 868.58], [703.62, 872.19], [702.04, 875.84], [700.34, 879.52], [698.53, 883.2], [696.58, 886.87], [694.48, 890.5], [692.22, 894.07], [689.78, 897.57], [687.16, 900.97], [684.33, 904.26], [681.28, 907.41], [678.01, 910.41], [674.49, 913.23], [670.72, 915.86], [666.72, 918.31], [662.51, 920.57], [658.1, 922.66], [653.53, 924.58], [648.79, 926.34], [643.92, 927.93], [638.92, 929.38], [633.83, 930.67], [628.66, 931.82], [623.42, 932.83], [618.14, 933.71], [612.84, 934.46], [607.53, 935.09], [602.21, 935.61], [596.88, 936.05], [591.55, 936.41], [586.21, 936.71], [580.86, 936.96], [575.51, 937.19], [570.14, 937.41], [564.77, 937.64], [559.38, 937.89], [553.99, 938.17], [548.59, 938.51], [543.17, 938.91], [537.75, 939.4], [532.31, 939.99], [526.87, 940.7], [521.41, 941.53], [515.94, 942.49], [510.48, 943.59], [505.01, 944.82], [499.54, 946.21], [494.08, 947.75], [488.62, 949.45], [483.18, 951.32], [477.75, 953.36], [472.33, 955.57], [466.94, 957.97], [461.56, 960.56], [456.21, 963.32], [450.89, 966.22], [445.6, 969.23], [440.34, 972.32], [435.12, 975.46], [429.94, 978.62], [424.8, 981.77], [419.71, 984.87], [414.67, 987.9], [409.68, 990.83], [404.75, 993.62], [399.87, 996.25], [395.06, 998.68], [390.31, 1000.92], [385.62, 1002.95], [380.98, 1004.77], [376.41, 1006.37], [371.89, 1007.75], [367.43, 1008.89], [363.03, 1009.8], [358.68, 1010.47], [354.38, 1010.88], [350.14, 1011.03], [345.95, 1010.93], [341.85, 1010.56], [337.86, 1009.92], [333.99, 1009.03], [330.27, 1007.86], [326.72, 1006.44], [323.38, 1004.74], [320.25, 1002.78], [317.37, 1000.55], [314.75, 998.04], [312.42, 995.28], [310.35, 992.26], [308.52, 989.01], [306.91, 985.53], [305.51, 981.86], [304.28, 978.01], [303.2, 973.98], [302.26, 969.81], [301.43, 965.51], [300.68, 961.09], [300.0, 956.57], [299.37, 951.97], [298.78, 947.29], [298.23, 942.55], [297.73, 937.74], [297.27, 932.87], [296.86, 927.95], [296.49, 922.98], [296.17, 917.97], [295.89, 912.93], [295.66, 907.85], [295.48, 902.75], [295.34, 897.63], [295.25, 892.5], [295.21, 887.37], [295.22, 882.23], [295.27, 877.09], [295.37, 871.96], [295.53, 866.85], [295.72, 861.76], [295.96, 856.68], [296.24, 851.61], [296.55, 846.56], [296.89, 841.52], [297.25, 836.5], [297.63, 831.48], [298.04, 826.48], [298.45, 821.5], [298.88, 816.52], [299.31, 811.56], [299.74, 806.6], [300.17, 801.66], [300.6, 796.73], [301.01, 791.8], [301.41, 786.89], [301.79, 781.98], [302.15, 777.08], [302.48, 772.2], [302.78, 767.31], [303.05, 762.44], [303.28, 757.57], [303.46, 752.71], [303.6, 747.85], [303.69, 743.0], [303.74, 738.16], [303.73, 733.32], [303.68, 728.49], [303.6, 723.66], [303.47, 718.84], [303.31, 714.03], [303.11, 709.22], [302.89, 704.42], [302.64, 699.63], [302.37, 694.84], [302.07, 690.06], [301.76, 685.29], [301.42, 680.53], [301.08, 675.77], [300.73, 671.02], [300.37, 666.28], [300.0, 661.55], [299.63, 656.83], [299.26, 652.11], [298.9, 647.4], [298.55, 642.7], [298.2, 638.01], [297.87, 633.33], [297.55, 628.65], [297.25, 623.98], [296.97, 619.31], [296.72, 614.65], [296.49, 609.99], [296.3, 605.35], [296.14, 600.7], [296.01, 596.06], [295.93, 591.43], [295.89, 586.8], [295.89, 582.17], [295.94, 577.55], [296.05, 572.93], [296.2, 568.31], [296.41, 563.7], [296.66, 559.09], [296.95, 554.49], [297.29, 549.9], [297.65, 545.31], [298.05, 540.74], [298.47, 536.18], [298.92, 531.63], [299.38, 527.09], [299.86, 522.58], [300.34, 518.07], [300.83, 513.59], [301.33, 509.12], [301.82, 504.67], [302.31, 500.25], [302.78, 495.85], [303.24, 491.47], [303.69, 487.11], [304.11, 482.79], [304.51, 478.49], [304.88, 474.22], [305.22, 469.99], [305.54, 465.81], [305.84, 461.68], [306.1, 457.6], [306.34, 453.58], [306.55, 449.62], [306.74, 445.74], [306.9, 441.92], [307.02, 438.19], [307.12, 434.54], [307.19, 430.98], [307.23, 427.52], [307.25, 424.15], [307.23, 420.89], [307.18, 417.75], [307.1, 414.71], [306.98, 411.79], [306.84, 408.99], [306.67, 406.29], [306.48, 403.68], [306.26, 401.16], [306.03, 398.73], [305.77, 396.36], [305.5, 394.06], [305.21, 391.81], [304.91, 389.62], [304.6, 387.46], [304.28, 385.33], [303.96, 383.23], [303.63, 381.15]]
+const pad=n=>String(n).padStart(2,'0')
+const stamp=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60))+(s%1===.5?'.5':'')
+const moment=s=>pad(Math.floor(s/60))+':'+(s%60).toFixed(2).padStart(5,'0')
+const compact=matchMedia('(max-width:610px)')
+const numberFromTime=(t,table=clips)=>table.reduce((n,row,i)=>t+.001>=row[0]?i:n,0)
+const onerror=()=>{start.hidden=true;$('#issue').hidden=false;movie.controls=true}
+movie.controls=false;start.hidden=false
+movie.addEventListener('error',onerror)
+if(movie.error)onerror()
+function play(t,focus=false){
+ if(viewer.open)viewer.close()
+ if(movie.error){onerror();return}
+ start.hidden=true; movie.controls=true
+ if(t!==undefined)movie.currentTime=Math.min(59.95,t)
+ movie.play().catch(()=>{movie.controls=true})
+ if(focus){$('#film').scrollIntoView({block:'center'});movie.focus({preventScroll:true})}
 }
-const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 400);
-let dirty = true;
-const invalidate = () => { dirty = true; };
-
-function applyTheme() {
-  const css = getComputedStyle(document.documentElement), dim = dimScene;
-  scene.background = new THREE.Color(css.getPropertyValue(dim ? '--scene-dim' : '--scene').trim() || (dim ? '#17120d' : '#e9e3d8'));
-  invalidate();
+start.addEventListener('click',()=>play(0))
+movie.addEventListener('play',()=>{movie.controls=true;start.hidden=true})
+movie.addEventListener('ended',()=>{movie.controls=false;start.hidden=false;movie.load();sync()})
+const buttons=clips.map(([sec,label],i)=>{
+ let b=document.createElement('button');b.className='chapter'
+ b.innerHTML='<span class="number">'+pad(i+1)+'</span><span class="name">'+label+'</span><time>'+stamp(sec)+'</time>'
+ b.onclick=()=>play(sec,window.innerWidth<861);$('#shots').append(b);return b
+})
+function point(el,x,y){
+ el.style.left=((compact.matches?(x-30)/814:x/1580)*100)+'%'
+ el.style.top=((compact.matches?(y-149)/939:y/1184)*100)+'%'
 }
-function applyLight() {
-  // how bright the room itself is: house lights, plus what the coves and the lamps' own glow add
-  const A = Math.min(1, (st.house + 0.5 * st.cove + 0.2 * st.fixtures) / 1.7) ** 0.75, warm = kelvin(st.house_kelvin || 4600);
-  const t = Math.min(1, 1.15 * (1 - A)), up = 0.55 + 3.0 * Math.min(1, st.cove);          // up: the coves light the ceiling from below
-  scene.environmentIntensity = 0.04 + 0.46 * A * A; hemi.intensity = 0.10 + 0.95 * A - 0.45 * A * A; key.intensity = 0.08 + 1.17 * A;
-  hemi.color.setRGB(...mix3(WHITE, warm, t)); key.color.setRGB(...mix3(KEY, warm, t));
-  hemi.groundColor.setRGB(...mix3([warm[0] * up, warm[1] * up, warm[2] * up], GROUND, A));
-  renderer.toneMappingExposure = 0.95 * 2 ** (st.expo || 0);
-  const sc = kelvin(st.spot_kelvin || 3500), groups = st.groups || {};
-  for (const l of spots) { l.intensity = l.userData.cd * 0.30 * st.spots * (groups[l.userData.group] ?? 1); l.visible = l.intensity > 0.01; l.color.setRGB(...sc); }
-  const ex = exported || st, fl = (c) => 0.4 + 0.6 * c, fa = (f) => 0.3 + 0.7 * f;
-  for (const g of glowMats) {
-    const m = g.m;
-    if (g.kind === 'window') { m.emissive.set(st.windows === 'day' ? '#d1e6ff' : '#141c3a'); m.emissiveIntensity = st.windows === 'day' ? 2.2 : 1.0; }
-    else if (g.kind === 'lamp') m.emissiveIntensity = g.base * (0.03 + 0.42 * st.fixtures);
-    else if (g.kind === 'cove') m.emissiveIntensity = g.base * (0.03 + 0.42 * st.cove);
-    else if (g.kind === 'petal') m.emissiveIntensity = 3.2 * st.petal_glow;      // enough to keep petals from going grey in shade, not so much that champagne turns white
-    else if (g.kind === 'body') m.emissiveIntensity = 2.6 * st.petal_glow;
-    else if (g.kind === 'led') m.emissiveIntensity = 0.25 + 0.9 * st.led;
-    else if (g.kind === 'flame') m.emissiveIntensity = g.base * fl(st.candles) / fl(ex.candles);
-    else if (g.kind === 'wax') m.emissiveIntensity = g.base * st.candles / Math.max(0.05, ex.candles);
-    else if (g.kind === 'fairy') m.emissiveIntensity = g.base * fa(st.fairy) / fa(ex.fairy);
+const hot=spots.map(([x,y,label,t],i)=>{
+ const make=cl=>{const b=document.createElement('button');b.setAttribute('aria-label',label+'，从 '+stamp(t)+' 播放');b.title=b.ariaLabel||label;b.className='hot '+cl;b.onclick=()=>play(t,true);floor.appendChild(b);return b}
+ const pin=make('dot'),slot=make('slot')
+ slot.style.left='75%';slot.style.top=(100*(269+i*174.5)/1184)+'%';slot.tabIndex=-1
+ let btn=document.createElement('button')
+ btn.innerHTML=label+' <time>'+stamp(t)+'</time>';btn.onclick=()=>play(t,true)
+ $('.route-tools').insertBefore(btn,$('.route-tools a'))
+ return {pin,slot,x,y}
+})
+function locate(){hot.forEach(({pin,x,y})=>point(pin,x,y));sync()}
+function sync(){
+ const t=movie.currentTime,active=numberFromTime(t)
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',i===active?'true':'false'))
+ const inside=t>=15&&t<36
+ dot.hidden=!inside
+ const hit=inside?numberFromTime(t,spots.map(p=>[p[3]])):-1
+ hot.forEach(({pin,slot},i)=>[pin,slot].forEach(n=>n.setAttribute('aria-current',i===hit?'true':'false')))
+ if(inside){const p=trace[Math.min(trace.length-1,Math.max(0,Math.floor((t-15)*12)))]; point(dot,p[0],p[1])}
+}
+locate();compact.addEventListener('change',locate)
+movie.addEventListener('timeupdate',sync);movie.addEventListener('seeked',sync)
+let active=0
+const show=index=>{
+ resetPhoto()
+ active=(index+photos.length)%photos.length
+ const p=photos[active]
+ $('#enlarge').src=p.file;$('#enlarge').alt=p.label
+ $('#serial').textContent=pad(active+1)+' / '+pad(photos.length)
+ $('#title').textContent=p.label
+ $('#save').href=p.file;$('#save').download='良辰_'+pad(active+1)+'_'+p.label+'.jpg';$('#position').textContent=moment(p.time)
+ $('#position').title='Blender 第 '+p.frame+' 帧'
+}
+photos.forEach(({label,src},i)=>{
+ const btn=document.createElement('button')
+ btn.innerHTML='<span class="photoshell"><img width="760" height="428" alt="" loading="lazy" src="'+src+'"></span><span class="caption"><em>'+pad(i+1)+'</em>'+label+'<svg stroke-width="1" viewBox="0 0 20 20" width="17" height="17"><path d="M4 16 16 4M5 4h11v11"/></svg></span>'
+ btn.onclick=()=>{movie.pause();show(i);viewer.showModal()}
+ $('.gallery').append(btn)
+})
+$('#prev').onclick=()=>show(active-1);$('#next').onclick=()=>show(active+1)
+$('#close').onclick=()=>viewer.close()
+$('#go').onclick=()=>play(photos[active].time+.002,true)
+const photoWindow=$('#photoWindow'),large=$('#enlarge'),magnify=$('#magnify')
+let zoom=1,panX=0,panY=0,drag,spread
+const held=new Map(),limits=(val,l,h)=>Math.min(h,Math.max(l,val))
+function viewSize(){
+ const v=photoWindow.getBoundingClientRect()
+ const w=Math.min(v.width,v.height*16/9)
+ return {w,h:w*9/16,cx:v.left+v.width/2,cy:v.top+v.height/2,W:v.width,H:v.height}
+}
+function placePhoto(animate=false){
+ const {w,h,W,H}=viewSize()
+ const boundX=Math.max(0,(w*zoom-W)/2),boundY=Math.max(0,(h*zoom-H)/2)
+ panX=limits(panX,-boundX,boundX);panY=limits(panY,-boundY,boundY)
+ photoWindow.classList.toggle('easing',animate)
+ large.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')'
+ photoWindow.classList.toggle('detail',zoom>1)
+ magnify.setAttribute('aria-pressed',String(zoom>1))
+ magnify.setAttribute('aria-label',zoom>1?'返回全图':'放大查看细节')
+ magnify.querySelector('span').textContent=zoom>1?'全图':'放大'
+}
+function resetPhoto(){
+ held.clear();drag=spread=null;zoom=1;panX=panY=0
+ photoWindow.classList.remove('panning')
+ placePhoto()
+}
+function togglePhoto(x=0,y=0){
+ const {w,h,W,H}=viewSize()
+ if(!w||!h)return
+ zoom=zoom>1?1:limits(Math.max(2.3,H/h,W/w),2.3,5)
+ panX=-x*zoom;panY=-y*zoom
+ placePhoto(true)
+}
+magnify.onclick=()=>togglePhoto()
+viewer.addEventListener('close',resetPhoto)
+viewer.addEventListener('cancel',e=>{if(zoom>1){e.preventDefault();resetPhoto()}})
+viewer.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return
+ e.preventDefault()
+ if(zoom===1){
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(active+(e.key==='ArrowRight'?1:-1))
+ }else{
+   panX+=e.key==='ArrowRight'?-80:e.key==='ArrowLeft'?80:0
+   panY+=e.key==='ArrowDown'?-80:e.key==='ArrowUp'?80:0
+   placePhoto()
+ }
+}
+const pair=()=>{
+ const [a,b]=held.values()
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,len:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+photoWindow.onpointerdown=e=>{
+ if(e.button!==0||held.size>=2)return
+ photoWindow.setPointerCapture(e.pointerId)
+ held.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(held.size===2){
+    const {cx,cy}=viewSize(),q=pair()
+    spread={z:zoom,d:q.len,x:(q.x-cx-panX)/zoom,y:(q.y-cy-panY)/zoom}
+    drag=null
+ }else drag={x:e.clientX,y:e.clientY,a:panX,b:panY,dist:0}
+}
+photoWindow.onpointermove=e=>{
+ if(!held.has(e.pointerId))return
+ held.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(spread&&held.size===2){
+   const {cx,cy,w}=viewSize(),q=pair()
+   zoom=limits(spread.z*q.len/spread.d,1,Math.max(3,3840/w))
+   panX=q.x-cx-zoom*spread.x;panY=q.y-cy-zoom*spread.y
+   placePhoto()
+ }else if(drag){
+   const x=e.clientX-drag.x,y=e.clientY-drag.y
+   drag.dist=Math.max(drag.dist,Math.hypot(x,y))
+   if(zoom>1){
+    panX=drag.a+x;panY=drag.b+y
+    photoWindow.classList.add('panning')
+    placePhoto()
+   }
+ }
+}
+photoWindow.onpointerup=photoWindow.onpointercancel=e=>{
+ if(!held.delete(e.pointerId)||held.size)return
+ photoWindow.classList.remove('panning')
+ if(drag&&e.type==='pointerup'){
+   const x=e.clientX-drag.x,y=e.clientY-drag.y
+   if(Math.max(drag.dist,Math.hypot(x,y))<7){
+      const {cx,cy,w,h}=viewSize()
+      if(zoom>1||(Math.abs(e.clientX-cx)<=w/2&&Math.abs(e.clientY-cy)<=h/2))
+        togglePhoto(e.clientX-cx,e.clientY-cy)
+   }else if(zoom===1&&Math.abs(x)>55&&Math.abs(x)>Math.abs(y))show(active+(x<0?1:-1))
+ }
+ drag=spread=null
+}
+window.addEventListener('resize',()=>{if(viewer.open)resetPhoto()})
+const pairs=[{"frame": 605, "title": "宴会厅", "caption": "晶片之间留出明暗，侧窗透进庭院的冷光。桌脚下的蓝灰色地毯一直延伸到花径两侧。", "lens": "19.6", "z": "1.08", "a": "assets/p/f38f33d6cdb7a68f.jpg", "b": "assets/p/66827632221d3c68.jpg"}, {"frame": 217, "title": "留影区", "caption": "收拢花丛，为两个人留出站位。侧光擦过缎面褶皱，珍珠在弧线最低处接住一排亮点。", "lens": "28.0", "z": "1.39", "a": "assets/p/3dd708c3398d5cfc.jpg", "b": "assets/p/3c9f1598f5c7528f.jpg"}, {"frame": 373, "title": "签到区", "caption": "木门保留顺纹，石材细缝延伸到墙边。签名簿和戒枕落在花枝与烛光之间。", "lens": "26.0", "z": "1.49", "a": "assets/p/23240e52136ff505.jpg", "b": "assets/p/de35dc1387a1a87e.jpg"}, {"frame": 695, "title": "花径与 T 台", "caption": "花丛深处有叶片、枝条和花萼。两道灯带勾出边线，台面中央留下柔和的枝影。", "lens": "24.5", "z": "1.31", "a": "assets/p/86ee8678ad679580.jpg", "b": "assets/p/5305ca9a0d45f6ab.jpg"}],slider=$('#splitter')
+function splitAt(){
+ const x=Number(slider.value)
+ $('#compare').style.setProperty('--split',x+'%')
+ const margin=110/Math.max(240,$('#compare').clientWidth)*100
+ $('#pa').hidden=x<margin*.81;$('#pb').hidden=x>100-margin
+ slider.setAttribute('aria-valuetext','初稿 '+Math.round(x)+'%，摄影版 '+Math.round(100-x)+'%')
+}
+function study(n){
+ const entry=pairs[n],s=(entry.frame-1)/24
+ $('#leftside').src=entry.a;$('#rightside').src=entry.b
+ $('#leftside').alt=entry.title+'初稿';$('#rightside').alt=entry.title+'摄影版'
+ $('#plate h3').textContent=entry.title
+ $('#caption').textContent=entry.caption
+ $('#plate .optics').textContent=entry.lens+' mm　/　机位高度 '+entry.z+' m'
+ $('#plateplay span').textContent=moment(s)+'  ↗'
+ $('#plateplay').onclick=()=>play(s,true)
+ studies.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
+ if(+slider.value<10||+slider.value>90)slider.value=38
+ splitAt()
+}
+const studies=pairs.map((p,i)=>{
+ const button=document.createElement('button')
+ button.textContent=p.title;button.onclick=()=>study(i)
+ $('.slabs').appendChild(button)
+ return button
+})
+slider.addEventListener('input',splitAt)
+window.addEventListener('resize',splitAt)
+study(0)
+
+const rail=[[206.6,196.5,-101.0,1.52,26.5],[206.473,196.827,-100.99,1.517,26.46],[206.346,197.154,-100.98,1.515,26.42],[206.219,197.481,-100.97,1.512,26.38],[206.092,197.81,-100.96,1.509,26.34],[205.964,198.139,-100.95,1.506,26.3],[205.836,198.469,-100.94,1.504,26.26],[205.707,198.801,-100.92,1.501,26.22],[205.578,199.134,-100.9,1.498,26.18],[205.448,199.47,-100.88,1.495,26.14],[205.317,199.807,-100.85,1.493,26.1],[205.186,200.147,-100.82,1.49,26.06],[205.053,200.49,-100.78,1.487,26.02],[204.919,200.835,-100.74,1.484,25.98],[204.784,201.184,-100.69,1.481,25.94],[204.648,201.536,-100.64,1.479,25.9],[204.511,201.891,-100.58,1.476,25.86],[204.372,202.25,-100.51,1.473,25.82],[204.232,202.614,-100.44,1.47,25.78],[204.09,202.981,-100.35,1.467,25.73],[203.947,203.353,-100.26,1.465,25.69],[203.801,203.73,-100.17,1.462,25.65],[203.654,204.112,-100.06,1.459,25.6],[203.505,204.499,-99.94,1.456,25.56],[203.354,204.892,-99.81,1.453,25.52],[203.201,205.29,-99.67,1.45,25.47],[203.045,205.695,-99.53,1.447,25.43],[202.888,206.105,-99.37,1.444,25.38],[202.727,206.522,-99.2,1.441,25.34],[202.565,206.946,-99.01,1.439,25.29],[202.4,207.377,-98.82,1.436,25.24],[202.232,207.815,-98.61,1.433,25.2],[202.062,208.26,-98.38,1.43,25.15],[201.888,208.713,-98.15,1.427,25.1],[201.712,209.173,-97.9,1.424,25.05],[201.533,209.642,-97.63,1.421,25.0],[201.351,210.119,-97.36,1.417,24.95],[201.165,210.605,-97.07,1.414,24.9],[200.976,211.1,-96.77,1.411,24.85],[200.784,211.603,-96.46,1.408,24.8],[200.589,212.116,-96.14,1.405,24.75],[200.389,212.636,-95.81,1.402,24.69],[200.184,213.163,-95.48,1.399,24.64],[199.974,213.697,-95.14,1.395,24.58],[199.759,214.237,-94.8,1.392,24.53],[199.537,214.781,-94.45,1.389,24.47],[199.308,215.33,-94.1,1.386,24.42],[199.072,215.882,-93.75,1.382,24.36],[198.829,216.437,-93.4,1.379,24.3],[198.577,216.993,-93.05,1.376,24.24],[198.317,217.551,-92.71,1.372,24.18],[198.047,218.109,-92.36,1.369,24.12],[197.767,218.666,-92.03,1.365,24.06],[197.477,219.223,-91.69,1.362,24.0],[197.176,219.777,-91.36,1.358,23.93],[196.864,220.329,-91.04,1.355,23.87],[196.54,220.877,-90.73,1.351,23.81],[196.204,221.422,-90.43,1.348,23.74],[195.855,221.961,-90.14,1.344,23.68],[195.493,222.494,-89.86,1.341,23.62],[195.117,223.021,-89.59,1.337,23.55],[194.726,223.541,-89.34,1.333,23.49],[194.321,224.052,-89.1,1.329,23.42],[193.9,224.555,-88.88,1.326,23.36],[193.463,225.049,-88.67,1.322,23.29],[193.01,225.532,-88.49,1.318,23.23],[192.54,226.004,-88.32,1.314,23.16],[192.052,226.464,-88.17,1.31,23.1],[191.547,226.912,-88.04,1.306,23.03],[191.023,227.346,-87.94,1.302,22.97],[190.481,227.766,-87.86,1.298,22.9],[189.919,228.172,-87.8,1.294,22.84],[189.339,228.564,-87.76,1.29,22.77],[188.742,228.941,-87.73,1.286,22.71],[188.128,229.305,-87.73,1.282,22.65],[187.497,229.655,-87.74,1.278,22.59],[186.851,229.991,-87.76,1.274,22.53],[186.191,230.314,-87.79,1.27,22.46],[185.517,230.625,-87.84,1.266,22.4],[184.829,230.922,-87.89,1.262,22.35],[184.129,231.206,-87.96,1.258,22.29],[183.417,231.479,-88.03,1.254,22.23],[182.694,231.738,-88.1,1.25,22.17],[181.96,231.986,-88.19,1.247,22.12],[181.217,232.222,-88.27,1.243,22.06],[180.464,232.446,-88.35,1.24,22.01],[179.704,232.659,-88.44,1.236,21.95],[178.936,232.861,-88.52,1.233,21.9],[178.161,233.051,-88.61,1.23,21.85],[177.38,233.231,-88.68,1.227,21.8],[176.593,233.4,-88.76,1.224,21.76],[175.802,233.558,-88.82,1.221,21.71],[175.007,233.706,-88.88,1.218,21.66],[174.208,233.844,-88.93,1.216,21.62],[173.407,233.972,-88.96,1.214,21.58],[172.604,234.091,-88.99,1.212,21.54],[171.8,234.2,-89.0,1.21,21.5],[170.995,234.3,-89.0,1.208,21.46],[170.19,234.391,-88.98,1.207,21.43],[169.384,234.474,-88.95,1.206,21.39],[168.578,234.55,-88.9,1.205,21.36],[167.772,234.619,-88.84,1.204,21.33],[166.965,234.681,-88.76,1.204,21.3],[166.157,234.738,-88.67,1.203,21.27],[165.349,234.79,-88.57,1.203,21.24],[164.54,234.837,-88.45,1.203,21.22],[163.73,234.881,-88.32,1.204,21.19],[162.92,234.921,-88.17,1.204,21.17],[162.11,234.959,-88.02,1.205,21.15],[161.299,234.994,-87.84,1.206,21.13],[160.487,235.029,-87.66,1.207,21.11],[159.674,235.062,-87.46,1.209,21.09],[158.861,235.095,-87.25,1.211,21.07],[158.047,235.129,-87.03,1.212,21.05],[157.233,235.163,-86.79,1.215,21.03],[156.417,235.2,-86.55,1.217,21.01],[155.601,235.238,-86.29,1.22,21.0],[154.785,235.279,-86.02,1.222,20.98],[153.967,235.324,-85.73,1.226,20.96],[153.149,235.373,-85.44,1.229,20.95],[152.33,235.426,-85.13,1.232,20.93],[151.51,235.484,-84.81,1.236,20.92],[150.689,235.549,-84.48,1.24,20.9],[149.868,235.619,-84.14,1.245,20.89],[149.045,235.697,-83.79,1.249,20.87],[148.222,235.783,-83.43,1.254,20.86],[147.398,235.876,-83.05,1.259,20.85],[146.573,235.979,-82.67,1.264,20.83],[145.747,236.09,-82.28,1.269,20.82],[144.921,236.211,-81.87,1.275,20.8],[144.093,236.342,-81.46,1.281,20.78],[143.266,236.483,-81.04,1.287,20.77],[142.438,236.633,-80.61,1.293,20.75],[141.609,236.794,-80.17,1.3,20.74],[140.781,236.966,-79.72,1.307,20.72],[139.952,237.148,-79.26,1.313,20.7],[139.124,237.341,-78.8,1.32,20.68],[138.295,237.545,-78.33,1.327,20.66],[137.467,237.761,-77.85,1.334,20.64],[136.639,237.988,-77.37,1.342,20.62],[135.812,238.228,-76.88,1.349,20.6],[134.985,238.479,-76.38,1.356,20.58],[134.159,238.743,-75.88,1.364,20.55],[133.334,239.019,-75.37,1.371,20.53],[132.509,239.308,-74.86,1.379,20.5],[131.686,239.611,-74.34,1.387,20.47],[130.863,239.926,-73.82,1.394,20.44],[130.042,240.255,-73.3,1.402,20.41],[129.222,240.597,-72.77,1.409,20.38],[128.404,240.954,-72.24,1.417,20.35],[127.587,241.324,-71.7,1.425,20.32],[126.772,241.709,-71.16,1.432,20.28],[125.958,242.108,-70.62,1.44,20.25],[125.147,242.52,-70.08,1.447,20.21],[124.337,242.944,-69.53,1.454,20.18],[123.53,243.379,-68.98,1.461,20.14],[122.724,243.823,-68.44,1.468,20.1],[121.921,244.276,-67.89,1.475,20.07],[121.121,244.736,-67.34,1.482,20.03],[120.323,245.202,-66.78,1.488,19.99],[119.527,245.673,-66.22,1.494,19.95],[118.735,246.147,-65.66,1.5,19.91],[117.945,246.625,-65.1,1.506,19.87],[117.159,247.103,-64.53,1.511,19.83],[116.375,247.582,-63.95,1.516,19.79],[115.595,248.06,-63.37,1.521,19.74],[114.819,248.536,-62.78,1.525,19.7],[114.045,249.008,-62.19,1.528,19.66],[113.276,249.476,-61.59,1.532,19.62],[112.51,249.939,-60.97,1.535,19.58],[111.748,250.395,-60.35,1.537,19.54],[110.99,250.843,-59.72,1.539,19.5],[110.237,251.282,-59.09,1.54,19.45],[109.487,251.71,-58.44,1.541,19.41],[108.742,252.128,-57.77,1.541,19.37],[108.001,252.533,-57.1,1.541,19.33],[107.265,252.924,-56.42,1.54,19.29],[106.533,253.3,-55.72,1.538,19.25],[105.807,253.662,-55.01,1.536,19.21],[105.084,254.008,-54.28,1.533,19.17],[104.367,254.34,-53.54,1.529,19.13],[103.653,254.655,-52.78,1.525,19.1],[102.945,254.955,-52.01,1.521,19.06],[102.24,255.239,-51.23,1.516,19.02],[101.541,255.507,-50.42,1.511,18.99],[100.845,255.758,-49.6,1.505,18.95],[100.154,255.992,-48.77,1.499,18.92],[99.468,256.209,-47.92,1.492,18.88],[98.785,256.409,-47.06,1.486,18.85],[98.107,256.591,-46.18,1.479,18.82],[97.434,256.756,-45.3,1.471,18.79],[96.764,256.903,-44.4,1.464,18.76],[96.099,257.031,-43.49,1.456,18.73],[95.437,257.141,-42.57,1.448,18.71],[94.78,257.232,-41.64,1.44,18.68],[94.127,257.304,-40.71,1.431,18.66],[93.479,257.357,-39.76,1.423,18.63],[92.834,257.39,-38.81,1.414,18.61],[92.193,257.404,-37.85,1.406,18.59],[91.557,257.398,-36.88,1.397,18.57],[90.925,257.372,-35.91,1.389,18.55],[90.3,257.326,-34.94,1.38,18.54],[89.683,257.26,-33.96,1.372,18.53],[89.073,257.174,-32.98,1.363,18.51],[88.471,257.068,-31.99,1.355,18.5],[87.88,256.942,-31.0,1.346,18.49],[87.299,256.796,-30.02,1.338,18.49],[86.73,256.63,-29.03,1.329,18.48],[86.172,256.444,-28.04,1.321,18.48],[85.628,256.237,-27.05,1.312,18.48],[85.098,256.011,-26.06,1.304,18.48],[84.583,255.764,-25.08,1.296,18.48],[84.084,255.497,-24.1,1.287,18.49],[83.602,255.21,-23.12,1.279,18.49],[83.137,254.902,-22.15,1.271,18.5],[82.69,254.574,-21.19,1.263,18.52],[82.263,254.226,-20.23,1.255,18.53],[81.856,253.857,-19.29,1.247,18.55],[81.47,253.468,-18.35,1.239,18.56],[81.106,253.059,-17.43,1.232,18.59],[80.762,252.63,-16.52,1.224,18.61],[80.439,252.182,-15.62,1.217,18.63],[80.135,251.715,-14.74,1.209,18.66],[79.849,251.23,-13.88,1.202,18.69],[79.582,250.729,-13.03,1.195,18.71],[79.33,250.211,-12.2,1.188,18.75],[79.095,249.677,-11.4,1.181,18.78],[78.875,249.128,-10.61,1.175,18.81],[78.669,248.564,-9.85,1.168,18.85],[78.476,247.987,-9.11,1.162,18.89],[78.296,247.396,-8.4,1.155,18.92],[78.128,246.792,-7.71,1.149,18.96],[77.971,246.177,-7.05,1.143,19.01],[77.823,245.55,-6.42,1.137,19.05],[77.685,244.913,-5.82,1.131,19.09],[77.555,244.265,-5.24,1.126,19.14],[77.432,243.608,-4.71,1.12,19.18],[77.316,242.943,-4.2,1.115,19.23],[77.206,242.269,-3.73,1.11,19.28],[77.101,241.588,-3.29,1.105,19.32],[77.0,240.9,-2.88,1.1,19.37],[76.902,240.206,-2.5,1.095,19.42],[76.808,239.506,-2.15,1.091,19.47],[76.717,238.8,-1.82,1.086,19.52],[76.629,238.089,-1.53,1.082,19.58],[76.545,237.372,-1.25,1.078,19.63],[76.464,236.651,-1.0,1.074,19.68],[76.386,235.924,-0.78,1.071,19.73],[76.311,235.193,-0.57,1.067,19.79],[76.24,234.458,-0.39,1.064,19.84],[76.173,233.718,-0.22,1.061,19.89],[76.108,232.974,-0.07,1.058,19.95],[76.048,232.227,0.06,1.055,20.0],[75.99,231.476,0.18,1.053,20.05],[75.936,230.721,0.28,1.05,20.11],[75.886,229.964,0.37,1.048,20.16],[75.839,229.203,0.45,1.046,20.21],[75.795,228.44,0.52,1.044,20.27],[75.755,227.674,0.58,1.043,20.32],[75.718,226.907,0.63,1.042,20.38],[75.685,226.137,0.67,1.041,20.43],[75.656,225.365,0.71,1.04,20.48],[75.63,224.591,0.74,1.039,20.54],[75.607,223.817,0.77,1.039,20.59],[75.588,223.041,0.8,1.038,20.65],[75.573,222.264,0.83,1.038,20.7],[75.561,221.486,0.85,1.039,20.75],[75.553,220.707,0.88,1.039,20.81],[75.549,219.929,0.9,1.04,20.86],[75.548,219.15,0.92,1.041,20.91],[75.55,218.371,0.94,1.042,20.97],[75.557,217.593,0.96,1.044,21.02],[75.567,216.815,0.98,1.046,21.08],[75.581,216.038,1.0,1.048,21.13],[75.598,215.262,1.02,1.05,21.18],[75.62,214.487,1.04,1.052,21.24],[75.644,213.713,1.05,1.055,21.29],[75.673,212.941,1.07,1.058,21.35],[75.704,212.169,1.08,1.061,21.4],[75.739,211.399,1.09,1.065,21.46],[75.776,210.63,1.1,1.069,21.51],[75.817,209.861,1.11,1.072,21.56],[75.86,209.094,1.12,1.077,21.62],[75.906,208.328,1.13,1.081,21.67],[75.954,207.563,1.14,1.085,21.73],[76.004,206.8,1.14,1.09,21.78],[76.056,206.037,1.15,1.095,21.84],[76.11,205.275,1.15,1.1,21.89],[76.166,204.514,1.16,1.105,21.94],[76.224,203.754,1.16,1.11,22.0],[76.283,202.995,1.16,1.115,22.05],[76.344,202.237,1.16,1.12,22.11],[76.405,201.48,1.16,1.126,22.16],[76.468,200.724,1.16,1.131,22.22],[76.531,199.969,1.16,1.137,22.27],[76.595,199.214,1.15,1.143,22.33],[76.66,198.461,1.15,1.148,22.38],[76.725,197.708,1.14,1.154,22.44],[76.791,196.956,1.14,1.16,22.49],[76.856,196.205,1.13,1.166,22.54],[76.922,195.455,1.12,1.172,22.6],[76.987,194.706,1.11,1.177,22.65],[77.052,193.957,1.1,1.183,22.71],[77.117,193.209,1.09,1.189,22.76],[77.18,192.462,1.08,1.195,22.82],[77.244,191.716,1.07,1.201,22.87],[77.306,190.97,1.05,1.206,22.93],[77.367,190.225,1.04,1.212,22.98],[77.427,189.481,1.02,1.217,23.04],[77.485,188.737,1.0,1.223,23.1],[77.542,187.994,0.98,1.228,23.15],[77.597,187.252,0.96,1.234,23.21],[77.65,186.51,0.94,1.239,23.26],[77.702,185.769,0.92,1.244,23.32],[77.751,185.029,0.9,1.249,23.37],[77.798,184.289,0.88,1.254,23.43],[77.842,183.55,0.85,1.258,23.48],[77.884,182.811,0.83,1.263,23.54],[77.923,182.072,0.8,1.267,23.59],[77.96,181.335,0.78,1.271,23.65],[77.993,180.597,0.75,1.275,23.71],[78.023,179.861,0.72,1.279,23.76],[78.049,179.124,0.69,1.282,23.82],[78.072,178.388,0.66,1.286,23.87],[78.092,177.653,0.62,1.289,23.93],[78.108,176.918,0.59,1.291,23.99],[78.12,176.183,0.56,1.294,24.04],[78.128,175.449,0.52,1.296,24.1],[78.132,174.715,0.49,1.298,24.15],[78.133,173.982,0.45,1.3,24.21],[78.131,173.249,0.42,1.302,24.27],[78.125,172.517,0.38,1.303,24.32],[78.117,171.785,0.34,1.304,24.38],[78.105,171.053,0.31,1.305,24.44],[78.09,170.322,0.27,1.306,24.49],[78.072,169.591,0.23,1.306,24.55],[78.052,168.861,0.19,1.306,24.6],[78.028,168.132,0.16,1.306,24.66],[78.003,167.403,0.12,1.305,24.71],[77.974,166.674,0.08,1.304,24.77],[77.944,165.946,0.04,1.303,24.82],[77.911,165.218,0.0,1.302,24.88],[77.876,164.491,-0.03,1.3,24.93],[77.839,163.765,-0.07,1.298,24.98],[77.8,163.039,-0.11,1.296,25.03],[77.759,162.313,-0.14,1.293,25.08],[77.717,161.588,-0.18,1.291,25.13],[77.673,160.864,-0.21,1.288,25.18],[77.627,160.14,-0.25,1.284,25.23],[77.58,159.417,-0.28,1.28,25.28],[77.532,158.694,-0.32,1.277,25.33],[77.482,157.972,-0.35,1.272,25.37],[77.432,157.25,-0.38,1.268,25.41],[77.38,156.53,-0.41,1.263,25.46],[77.328,155.809,-0.44,1.258,25.5],[77.274,155.089,-0.47,1.252,25.54],[77.22,154.37,-0.5,1.246,25.58],[77.166,153.652,-0.53,1.24,25.62],[77.111,152.934,-0.55,1.234,25.65],[77.056,152.217,-0.58,1.227,25.69],[77.0,151.5,-0.6,1.22,25.72],[76.944,150.784,-0.62,1.213,25.75],[76.888,150.069,-0.64,1.205,25.79],[76.833,149.354,-0.66,1.197,25.81],[76.777,148.64,-0.68,1.189,25.84],[76.722,147.926,-0.69,1.18,25.87],[76.667,147.213,-0.71,1.171,25.89],[76.613,146.501,-0.72,1.162,25.91],[76.559,145.789,-0.73,1.153,25.93],[76.506,145.078,-0.75,1.144,25.95],[76.454,144.367,-0.76,1.134,25.96],[76.403,143.657,-0.76,1.124,25.98],[76.353,142.947,-0.77,1.115,25.99],[76.304,142.238,-0.78,1.105,26.0],[76.257,141.53,-0.78,1.094,26.0],[76.211,140.821,-0.78,1.084,26.01],[76.166,140.114,-0.78,1.074,26.01],[76.123,139.407,-0.79,1.063,26.01],[76.082,138.7,-0.78,1.053,26.01],[76.043,137.994,-0.78,1.042,26.0],[76.005,137.288,-0.78,1.031,25.99],[75.97,136.582,-0.78,1.021,25.98],[75.937,135.877,-0.77,1.01,25.97],[75.907,135.173,-0.76,0.999,25.96],[75.878,134.468,-0.75,0.989,25.94],[75.853,133.764,-0.75,0.978,25.92],[75.83,133.061,-0.74,0.967,25.9],[75.809,132.358,-0.72,0.957,25.87],[75.792,131.655,-0.71,0.946,25.85],[75.778,130.953,-0.7,0.936,25.82],[75.766,130.251,-0.68,0.926,25.79],[75.758,129.549,-0.67,0.916,25.76],[75.754,128.847,-0.65,0.906,25.73],[75.752,128.146,-0.63,0.896,25.7],[75.755,127.445,-0.61,0.886,25.66],[75.761,126.744,-0.59,0.877,25.63],[75.77,126.044,-0.57,0.867,25.59],[75.784,125.344,-0.55,0.858,25.55],[75.802,124.644,-0.52,0.849,25.52],[75.823,123.944,-0.5,0.841,25.48],[75.849,123.245,-0.47,0.832,25.44],[75.878,122.546,-0.45,0.824,25.4],[75.911,121.847,-0.42,0.816,25.35],[75.948,121.149,-0.39,0.809,25.31],[75.988,120.451,-0.36,0.801,25.27],[76.031,119.754,-0.33,0.794,25.23],[76.077,119.057,-0.3,0.787,25.19],[76.126,118.361,-0.26,0.781,25.15],[76.178,117.665,-0.23,0.775,25.1],[76.232,116.971,-0.2,0.769,25.06],[76.289,116.277,-0.16,0.763,25.02],[76.348,115.583,-0.12,0.758,24.98],[76.409,114.891,-0.08,0.753,24.94],[76.472,114.199,-0.04,0.748,24.9],[76.537,113.509,0.0,0.743,24.86],[76.604,112.819,0.05,0.739,24.82],[76.672,112.13,0.09,0.735,24.78],[76.741,111.443,0.14,0.732,24.74],[76.812,110.756,0.19,0.729,24.71],[76.884,110.071,0.24,0.726,24.67],[76.956,109.387,0.3,0.723,24.64],[77.03,108.704,0.36,0.721,24.6],[77.104,108.022,0.42,0.72,24.57],[77.178,107.342,0.48,0.718,24.54],[77.253,106.663,0.54,0.717,24.52],[77.328,105.985,0.61,0.716,24.49],[77.403,105.309,0.68,0.716,24.46],[77.477,104.635,0.75,0.716,24.44],[77.552,103.962,0.83,0.717,24.42],[77.626,103.291,0.91,0.718,24.4],[77.699,102.621,0.99,0.719,24.38],[77.772,101.953,1.07,0.72,24.37],[77.843,101.287,1.16,0.722,24.36],[77.914,100.622,1.26,0.725,24.35],[77.983,99.96,1.35,0.728,24.34],[78.051,99.299,1.45,0.731,24.34],[78.117,98.64,1.55,0.735,24.33],[78.182,97.984,1.66,0.739,24.34],[78.245,97.329,1.77,0.743,24.34],[78.306,96.676,1.89,0.748,24.35],[78.365,96.026,2.01,0.754,24.36],[78.423,95.378,2.13,0.759,24.37],[78.478,94.734,2.26,0.766,24.39],[78.531,94.092,2.39,0.772,24.41],[78.583,93.453,2.54,0.779,24.43],[78.632,92.817,2.69,0.786,24.46],[78.679,92.185,2.85,0.794,24.49],[78.725,91.557,3.02,0.802,24.52],[78.768,90.933,3.19,0.81,24.56],[78.81,90.313,3.38,0.819,24.6],[78.849,89.697,3.59,0.828,24.65],[78.887,89.085,3.8,0.837,24.7],[78.922,88.478,4.03,0.846,24.76],[78.955,87.877,4.27,0.856,24.82],[78.986,87.28,4.53,0.866,24.89],[79.015,86.688,4.8,0.876,24.96],[79.042,86.102,5.09,0.886,25.04],[79.067,85.521,5.39,0.897,25.12],[79.09,84.947,5.72,0.908,25.21],[79.11,84.378,6.06,0.919,25.31],[79.129,83.815,6.43,0.93,25.41],[79.145,83.259,6.81,0.942,25.52],[79.159,82.71,7.21,0.953,25.64],[79.17,82.167,7.64,0.965,25.77],[79.18,81.631,8.08,0.977,25.9],[79.187,81.103,8.54,0.989,26.05],[79.192,80.582,9.03,1.001,26.2],[79.195,80.068,9.53,1.013,26.35],[79.196,79.562,10.05,1.025,26.52],[79.194,79.064,10.58,1.038,26.7],[79.19,78.574,11.13,1.05,26.88],[79.183,78.093,11.7,1.062,27.08],[79.175,77.62,12.28,1.075,27.28],[79.163,77.155,12.88,1.087,27.5],[79.15,76.7,13.49,1.1,27.72],[79.134,76.254,14.11,1.113,27.95],[79.116,75.816,14.75,1.125,28.2],[79.096,75.387,15.4,1.138,28.45],[79.073,74.966,16.06,1.15,28.7],[79.049,74.553,16.73,1.163,28.97],[79.022,74.147,17.42,1.176,29.24],[78.994,73.749,18.11,1.188,29.52],[78.964,73.358,18.81,1.201,29.81],[78.932,72.973,19.53,1.213,30.11],[78.898,72.595,20.25,1.226,30.41],[78.863,72.223,20.97,1.239,30.72],[78.827,71.856,21.71,1.251,31.03],[78.788,71.496,22.45,1.264,31.35],[78.749,71.14,23.2,1.277,31.67],[78.708,70.789,23.95,1.289,32.0],[78.666,70.442,24.71,1.302,32.33],[78.624,70.1,25.48,1.315,32.67],[78.579,69.762,26.24,1.328,33.01],[78.535,69.427,27.02,1.34,33.35],[78.489,69.096,27.79,1.353,33.7],[78.442,68.768,28.57,1.366,34.05],[78.395,68.442,29.36,1.378,34.41],[78.347,68.119,30.14,1.391,34.76],[78.298,67.798,30.93,1.404,35.12],[78.249,67.479,31.72,1.416,35.48],[78.2,67.161,32.52,1.429,35.84],[78.15,66.845,33.31,1.442,36.21],[78.1,66.53,34.11,1.455,36.57],[78.05,66.215,34.9,1.467,36.94]]
+const camPlan=$('#cameraPlan'),camScrub=$('#cameraRange'),follow=$('#follow'),toc=$('.chapters')
+const lengths=[0]
+$('#travelled').setAttribute('d',$('#trail').getAttribute('d'))
+for(let k=1;k<rail.length;k++){
+ const [x,y]=rail[k], [a,b]=rail[k-1]
+ lengths.push(lengths[k-1]+Math.hypot(x-a,y-b))
+}
+const whole=lengths[503]
+let liveFrame=-1,scheduled=0
+const followLabel=$('#follow span')
+function positionAt(ix){
+ ix=Math.max(0,Math.min(rail.length-1,ix))
+ if(ix===liveFrame)return
+ liveFrame=ix
+ const [x,y,yaw,h,mm]=rail[ix]
+ const angle=Math.atan(18/mm),left=49*Math.sin(angle),up=49*Math.cos(angle)
+ $('#bearing').setAttribute('transform','translate('+x+' '+y+') rotate('+yaw+')')
+ $('#viewFan').setAttribute('d','M0,0 L'+(-left)+','+(-up)+' A49,49 0 0 1 '+left+','+(-up)+' Z')
+ $('#travelled').setAttribute('stroke-dasharray',(lengths[ix]*whole/lengths[503])+' '+(whole+1))
+ const t=15+ix/24,label=ix<96?'签到区':ix<144?'穿过厅门':ix<240?'绕过花门':ix<394?'沿花径':ix<459?'掠过 T 台':'近舞台'
+ $('#phaseName').textContent=label
+ $('#lensNow').textContent=mm.toFixed(1)+' mm'
+ $('#heightNow').textContent=h.toFixed(2)+' m'
+ $('#camAt').textContent='00:'+ (Math.floor(t*10)/10).toFixed(1)
+ camScrub.style.setProperty('--played',(ix/503*100)+'%')
+ camScrub.value=String(ix)
+ camScrub.setAttribute('aria-valuetext',label+'，第 '+(361+ix)+' 帧，焦距 '+mm.toFixed(1)+' 毫米，机位高 '+h.toFixed(2)+' 米')
+}
+function railClock(){
+ scheduled=0
+ if(camPlan.hidden||movie.dataset.switching)return
+ const sec=movie.currentTime
+ if(!movie.seeking && (sec>=36 || sec<14.99)){endPlan();return}
+ positionAt(Math.floor((sec-15)*24+.001))
+ $('#onRail').textContent=movie.paused?'播放':'暂停'
+ if(!movie.paused)scheduled=requestAnimationFrame(railClock)
+}
+function kick(){if(!camPlan.hidden&&!scheduled)scheduled=requestAnimationFrame(railClock)}
+function endPlan(){
+ camPlan.hidden=true;toc.hidden=false;followLabel.textContent='查看入席运镜'
+ follow.setAttribute('aria-pressed','false')
+ if(scheduled)cancelAnimationFrame(scheduled)
+ scheduled=0
+}
+function startPlan(){
+ liveFrame=-1;toc.hidden=true;camPlan.hidden=false;followLabel.textContent='返回镜头目录'
+ follow.setAttribute('aria-pressed','true')
+ if(movie.currentTime<15||movie.currentTime>=36)play(15,true)
+ else if(!movie.paused)play(movie.currentTime,true)
+ else $('#film').scrollIntoView({block:'center'})
+ positionAt(Math.floor((movie.currentTime-15)*24+.001));kick()
+}
+follow.onclick=()=>camPlan.hidden?startPlan():endPlan()
+$('#closePlan').onclick=()=>{endPlan();buttons[3].focus({preventScroll:true})}
+$('#rerun').onclick=()=>play(15)
+$('#onRail').onclick=()=>movie.paused?play():movie.pause()
+camScrub.oninput=()=>{
+ const k=Number(camScrub.value)
+ movie.pause(); movie.currentTime=15+(k+.06)/24;positionAt(k)
+}
+;['play','pause','seeked','timeupdate','loadeddata'].forEach(ev=>movie.addEventListener(ev,kick))
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!camPlan.hidden&&!viewer.open)endPlan()})
+
+</script>
+<script>
+// Link to one still or cue up a chapter without autoplaying on the visitor's device.
+(() => {
+  const q = document.querySelector('#resolution');
+  const issue = document.querySelector('#issue');
+  const video = document.querySelector('#movie');
+  const params = new URLSearchParams(location.search);
+  const requested = Number(params.get('t'));
+  const still = Number(params.get('photo'));
+  const at = t => Math.min(59.95, Math.max(0, t || 0));
+  let pending;
+  function select(res, seconds, playing, controls) {
+    if (pending) video.removeEventListener('loadedmetadata',pending);
+    issue.hidden=true;video.dataset.switching="1";
+    video.controls=controls;
+    if(controls) start.hidden=true;
+    pending=()=>{
+      pending=undefined;
+      video.currentTime=at(seconds);delete video.dataset.switching;
+      if (controls) start.hidden=true;
+    };
+    video.addEventListener('loadedmetadata',pending,{once:true});
+    video.src='media/film-'+res+'.mp4';
+    video.load();
+    if(playing) video.play().catch(()=>{video.controls=true});
   }
-  for (const f of fairies) { f.material.opacity = Math.min(1, st.fairy); f.material.size = 0.085 + 0.035 * Math.min(2, st.fairy); }
-  dimScene = A < 0.6;
-  applyTheme();
-}
-// the panel
-const SLIDERS = {
-  house: { get: () => st.house * 100, set: (v) => { st.house = v / 100; }, text: (v) => v + '%' },
-  glow:  { get: () => (st.fixtures + st.cove) * 50, set: (v) => { st.fixtures = st.cove = v / 100; }, text: (v) => v + '%' },
-  spots: { get: () => st.spots * 100, set: (v) => { st.spots = v / 100; }, text: (v) => v + '%' },
-  kelvin: { get: () => st.spot_kelvin, set: (v) => { st.spot_kelvin = v; }, text: (v) => v + ' K' },
-  spark: { get: () => st.fairy * 100, set: (v) => { const p = LIGHTS.presets[preset]; st.fairy = v / 100; st.candles = v / 100 * (p.candles / Math.max(0.05, p.fairy)); }, text: (v) => v + '%' },
-  led:   { get: () => st.led * 100, set: (v) => { st.led = v / 100; }, text: (v) => v + '%' },
-  expo:  { get: () => st.expo || 0, set: (v) => { st.expo = v; }, text: (v) => (v > 0 ? '+' : '') + (+v).toFixed(1) },
-};
-function syncPanel(changed) {
-  for (const k in SLIDERS) { const el = $('l-' + k), v = Math.round(SLIDERS[k].get() * 10) / 10; el.value = v; $('o-' + k).textContent = SLIDERS[k].text(+el.value); }
-  for (const b of $('l-presets').children) b.setAttribute('aria-checked', b.dataset.preset === preset);
-  $('l-note').textContent = LIGHTS.presets[preset].note || '';
-  $('l-reset').disabled = !changed;
-}
-function setPreset(name) {
-  if (!LIGHTS.presets[name]) name = Object.keys(LIGHTS.presets)[0];
-  preset = name; st = JSON.parse(JSON.stringify(LIGHTS.presets[name])); st.expo = 0;
-  applyLight(); syncPanel(false);
-}
-function buildPanel() {
-  const box = $('l-presets'); box.textContent = '';
-  for (const k in LIGHTS.presets) {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.preset = k; b.textContent = LIGHTS.presets[k].label || k;
-    b.title = LIGHTS.presets[k].note || ''; box.appendChild(b);
-  }
-  exported = LIGHTS.presets[LIGHTS.default] || null;
-  setPreset(LIGHTS.default);
-}
-$('l-presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPreset(b.dataset.preset); });
-for (const k in SLIDERS) $('l-' + k).addEventListener('input', (e) => { SLIDERS[k].set(+e.target.value); $('o-' + k).textContent = SLIDERS[k].text(+e.target.value); $('l-reset').disabled = false; applyLight(); });
-$('l-reset').addEventListener('click', () => setPreset(preset));
-$('l-more').addEventListener('click', () => { const open = $('l-fine').hidden; $('l-fine').hidden = !open; $('l-more').setAttribute('aria-expanded', open); $('l-more').textContent = open ? '收起' : '细调'; });
-buildPanel();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
-new MutationObserver(() => applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); invalidate();
-}
-new ResizeObserver(resize).observe(canvas); resize();
-
-// ---------------------------------------------------------------- venue numbers (filled from model/summary.json)
-let V = { hw: 7, len: 26, stage: [8.6, 2.0, 0.35], doors: [-3.25, -9.75, -16.25, -22.75], fx: [7.3, 15.3, 19.3], fy: [3, -31, -40],
-  tstage: [2, 10], tH: 0.15, photo: [3, 5], photoY: -13, signY: -19.5, tableX: [2.95, 5.6], tableY: [-4.6, -7.9, -11.2, -14.5, -17.8, -21.1], aisleEnd: -23, seats: 10 };
-let HEADS = null;                                    // flower heads and pearls: prototype name -> packed position / rotation / size
-function readSummary(s) {
-  V = { hw: s.hall.width_m / 2, len: s.hall.length_m, stage: s.hall.stage_m, doors: s.hall.door_y, fx: s.foyer.x, fy: s.foyer.y,
-    tstage: s.wedding.t_stage_m, photo: s.wedding.photo_area_m, photoY: s.wedding.photo_y, tableX: s.wedding.table_x || V.tableX,
-    tableY: s.wedding.table_y || V.tableY, aisleEnd: s.wedding.aisle_end_y ?? V.aisleEnd, seats: (s.wedding.tables && s.wedding.tables.seats) || 10,
-    tH: s.wedding.t_stage_h ?? s.hall.stage_m[2], signY: (s.wedding.sign_in && s.wedding.sign_in.y) ?? -19.5 };
-  HEADS = s.wedding.instances || null;
-  if (s.wedding.lighting && s.wedding.lighting.presets) { LIGHTS = s.wedding.lighting; buildPanel(); }
-  const n = V.tableX.length * 2 * V.tableY.length;
-  $('f-hall').textContent = `${s.hall.width_m} × ${s.hall.length_m} m`;
-  $('f-tables').textContent = `${n} 桌 · ${n * V.seats} 位`;
-  $('f-t').textContent = `${V.tstage[0]} × ${V.tstage[1]} m`;
-  $('f-p').textContent = `${V.photo[0]} × ${V.photo[1]} m`;
-}
-
-// ---------------------------------------------------------------- layers of the model
-const layers = {};                                   // collection name in Blender -> meshes
-const CEILING = ['宴会厅_天花', '宴会厅_灯具', '前厅_天花', '前厅_灯具'];
-const WEDDING = ['婚礼布置_占位'];
-const SKY = '婚礼布置_吊顶灯饰';                     // what hangs from the ceiling: shown with the wedding set-up, but not from above
-const doorLeaves = [];
-function setLayer(names, on) { for (const n of names) for (const o of layers[n] || []) if (o.visible !== on) { o.visible = on; invalidate(); } }
-
-// ---------------------------------------------------------------- viewpoints
-const eye = 1.6;
-function views() {
-  const L = V.len, cx = (V.fx[0] + V.fx[1]) / 2;
-  const far = camera.aspect < 0.8 ? 1.5 : 1;                                  // a tall phone screen needs more distance to fit the hall
-  return {
-    bird:   { pos: [3.5 + 17.5 * far, 30 * far, L / 2 + (L / 2 + 13) * far], look: [3.5, 0, L / 2], mode: 'orbit' },
-    aisle:  { pos: [0, 1.5, -V.aisleEnd - 0.9], look: [0, 1.6, 0], mode: 'walk' },
-    tstage: { pos: [0, 1.35, V.stage[1] + V.tstage[1] + 2.6], look: [0, 1.4, 0], mode: 'walk' },
-    stage:  { pos: [0, eye + V.stage[2], V.stage[1] - 0.15], look: [0, 1.5, L], mode: 'walk' },
-    tables: { pos: [-(V.tableX[0] + V.tableX[1]) / 2, eye, -(V.tableY[2] + V.tableY[3]) / 2], look: [1.2, 1.5, 1.2], mode: 'walk' },
-    photo:  { pos: [V.fx[1] - 6.9, 1.5, -V.photoY], look: [V.fx[1], 1.55, -V.photoY], mode: 'walk' },
-    signin: { pos: [V.fx[0] + 5.6, 1.4, -V.signY], look: [V.fx[0], 1.25, -V.signY], mode: 'walk' },
-    foyer:  { pos: [cx, eye, -V.fy[1] - 1], look: [cx, 1.5, 0], mode: 'walk' },
-  };
-}
-
-// ---------------------------------------------------------------- two ways to move: orbit round a point, or walk at eye level
-const orbit = new OrbitControls(camera, canvas);
-orbit.enableDamping = true; orbit.dampingFactor = 0.08; orbit.minDistance = 1.5; orbit.maxDistance = 140; orbit.maxPolarAngle = Math.PI * 0.495;
-orbit.addEventListener('change', invalidate);
-let mode = 'orbit', yaw = 0, pitch = 0;
-const keys = new Set(), stick = { x: 0, y: 0 };
-const coarse = matchMedia('(pointer: coarse)').matches;
-const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-
-function setMode(m) {
-  if (m === mode) return;
-  mode = m;
-  if (m === 'walk') {
-    euler.setFromQuaternion(camera.quaternion); yaw = euler.y; pitch = THREE.MathUtils.clamp(euler.x, -1.2, 1.2);
-    orbit.enabled = false;
-    const p = nearestWalkable(camera.position.x, camera.position.z);
-    camera.position.set(p[0], floorAt(p[0], p[1]) + eye, p[1]);
-  } else {
-    const d = new THREE.Vector3(); camera.getWorldDirection(d);
-    orbit.target.copy(camera.position).addScaledVector(d, 7); orbit.target.y = Math.max(0.5, orbit.target.y);
-    orbit.enabled = true; orbit.update();
-  }
-  $('m-orbit').setAttribute('aria-checked', m === 'orbit'); $('m-walk').setAttribute('aria-checked', m === 'walk');
-  $('stick').hidden = !(m === 'walk' && coarse);
-  $('hint').textContent = m === 'orbit' ? (coarse ? '单指旋转 · 双指缩放和平移' : '拖动旋转 · 滚轮缩放 · 右键平移')
-    : (coarse ? '拖动画面转头 · 左下摇杆行走' : '拖动转头 · W A S D 或方向键行走 · Shift 加速');
-  invalidate();
-}
-$('m-orbit').addEventListener('click', () => { setMode('orbit'); markView(null); });
-$('m-walk').addEventListener('click', () => { setMode('walk'); markView(null); });
-
-// where one can stand: the hall, the foyer with its wider lobby, the lift lobby, and the four door openings between hall and foyer
-function rects() {
-  const m = 0.35, r = [
-    [-V.hw + m, 0 + m, V.hw - m, V.len - m],
-    [V.fx[0] + m, -V.fy[0] + m, V.fx[1] - m, -V.fy[1]],
-    [V.fx[0] + m, -V.fy[1], V.fx[2] - m, -V.fy[2] - m],
-    [11.25, -7.7, 14.15, -V.fy[0] + m],
-  ];
-  if (show.doors) for (const y of V.doors) r.push([V.hw - m - 0.05, -y - 0.7, V.fx[0] + m + 0.05, -y + 0.7]);
-  return r;
-}
-const inRect = (r, x, z) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3];
-function walkable(x, z) {
-  if (!rects().some(r => inRect(r, x, z))) return false;
-  if (show.wedding && Math.abs(x) < V.hw) for (const tx of V.tableX) for (const s of [-1, 1]) for (const ty of V.tableY) {
-    const dx = x - s * tx, dz = z + ty; if (dx * dx + dz * dz < 1.38 * 1.38) return false;
-  }
-  return true;
-}
-function nearestWalkable(x, z) {
-  if (walkable(x, z)) return [x, z];
-  let best = null, bd = 1e9;
-  for (const r of rects()) {
-    const px = Math.min(Math.max(x, r[0]), r[2]), pz = Math.min(Math.max(z, r[1]), r[3]), d = (px - x) ** 2 + (pz - z) ** 2;
-    if (d < bd && walkable(px, pz)) { bd = d; best = [px, pz]; }
-  }
-  return best || [0, V.len - 2.5];
-}
-function floorAt(x, z) {
-  if (Math.abs(x) <= V.stage[0] / 2 && z >= 0 && z <= V.stage[1]) return V.stage[2];
-  if (show.wedding && Math.abs(x) <= V.tstage[0] / 2 && z > V.stage[1] && z <= V.stage[1] + V.tstage[1]) return z < V.stage[1] + 0.32 ? (V.stage[2] + V.tH) / 2 : V.tH;   // one step, then the lower T-stage
-  return 0;
-}
-
-addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (mode === 'walk' && /^(Arrow|Key[WASD]|Space)/.test(e.code)) e.preventDefault(); });
-addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
-let drag = null;
-canvas.addEventListener('pointerdown', (e) => { canvas.classList.add('dragging'); if (mode === 'walk') { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } markView(null); });
-canvas.addEventListener('pointermove', (e) => {
-  if (mode !== 'walk' || !drag || drag.id !== e.pointerId) return;
-  const k = 0.0042; yaw -= (e.clientX - drag.x) * k; pitch = THREE.MathUtils.clamp(pitch - (e.clientY - drag.y) * k, -1.2, 1.2);
-  drag.x = e.clientX; drag.y = e.clientY; invalidate();
-});
-const endDrag = (e) => { canvas.classList.remove('dragging'); if (drag && drag.id === e.pointerId) drag = null; };
-canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-canvas.addEventListener('wheel', () => markView(null), { passive: true });
-
-// thumb stick for touch screens
-const stickEl = $('stick'), knob = stickEl.querySelector('i');
-function stickMove(e) {
-  const b = stickEl.getBoundingClientRect(), r = b.width / 2;
-  let x = (e.clientX - b.left - r) / r, y = (e.clientY - b.top - r) / r; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-  stick.x = x; stick.y = y; knob.style.transform = `translate(${x * r * 0.55}px, ${y * r * 0.55}px)`;
-}
-stickEl.addEventListener('pointerdown', (e) => { stickEl.setPointerCapture(e.pointerId); stickMove(e); });
-stickEl.addEventListener('pointermove', (e) => { if (stickEl.hasPointerCapture(e.pointerId)) stickMove(e); });
-const stickEnd = () => { stick.x = stick.y = 0; knob.style.transform = ''; };
-stickEl.addEventListener('pointerup', stickEnd); stickEl.addEventListener('pointercancel', stickEnd);
-
-function walkStep(dt) {
-  let f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stick.y;
-  let s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stick.x;
-  const moving = Math.abs(f) > 0.02 || Math.abs(s) > 0.02;
-  if (moving) {
-    const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 6.5 : 3.0) * dt, l = Math.max(1, Math.hypot(f, s));
-    const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) / l * sp, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) / l * sp;
-    const p = camera.position;
-    if (walkable(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; }
-    else if (walkable(p.x + dx, p.z)) p.x += dx;
-    else if (walkable(p.x, p.z + dz)) p.z += dz;
-  }
-  const ty = floorAt(camera.position.x, camera.position.z) + eye, dy = ty - camera.position.y;
-  if (Math.abs(dy) > 0.002) { camera.position.y += dy * Math.min(1, dt * 9); dirty = true; }
-  camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
-  if (moving) dirty = true;
-}
-
-// glide from the current view to a preset
-let fly = null;
-const tmpCam = new THREE.PerspectiveCamera();
-function flyTo(name) {
-  const v = views()[name]; if (!v) return;
-  tmpCam.position.fromArray(v.pos); tmpCam.lookAt(new THREE.Vector3().fromArray(v.look));
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  orbit.enabled = false;
-  fly = { p0: camera.position.clone(), q0: camera.quaternion.clone(), p1: tmpCam.position.clone(), q1: tmpCam.quaternion.clone(), t: 0, dur: still ? 0.001 : 1.0, v };
-  markView(name);
-}
-function flyStep(dt) {
-  fly.t = Math.min(1, fly.t + dt / fly.dur);
-  const k = fly.t * fly.t * (3 - 2 * fly.t);
-  camera.position.lerpVectors(fly.p0, fly.p1, k); camera.quaternion.slerpQuaternions(fly.q0, fly.q1, k); dirty = true;
-  if (fly.t >= 1) {
-    const v = fly.v; fly = null;
-    if (v.mode === 'walk') { mode = 'orbit'; setMode('walk'); }
-    else { mode = 'walk'; setMode('orbit'); orbit.target.fromArray(v.look); orbit.update(); }
-  }
-}
-function markView(name) { for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.view === name); }
-$('views').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) flyTo(b.dataset.view); });
-
-// ---------------------------------------------------------------- size tags that follow points in the model
-const tags = [];
-function addTag(text, p, zone, wed) {
-  const el = document.createElement('div'); el.className = 'tag' + (wed ? ' wed' : ''); el.textContent = text; el.hidden = true;
-  $('labels').appendChild(el); tags.push({ el, p, zone, wed });
-}
-function buildTags() {
-  // listed by importance: where two tags would overlap on screen, the later one gives way
-  const cx = (V.fx[0] + V.fx[1]) / 2, n = V.tableX.length * 2 * V.tableY.length;
-  addTag(`宴会厅 ${V.hw * 2} × ${V.len} m`, B(-4.6, -V.len + 4.5, 2.7), 'hall', false);
-  addTag(`T台 ${V.tstage[0]} × ${V.tstage[1]} m`, B(0, -V.stage[1] - V.tstage[1] / 2, 0.75), 'hall', true);
-  addTag(`留影区 ${V.photo[0]} × ${V.photo[1]} m`, B(V.fx[1] - 1.2, V.photoY, 3.4), 'foyer', true);
-  addTag(`前厅走廊 宽 ${V.fx[1] - V.fx[0]} m`, B(cx, -27, 2.5), 'foyer', false);
-  addTag(`圆桌 ${n} 桌 · ${n * V.seats} 位`, B(V.tableX[1] - 1.3, V.tableY[3], 1.75), 'hall', true);
-  addTag(`舞台 ${V.stage[0]} × ${V.stage[1]} m`, B(-3.1, -1.0, 1.1), 'hall', false);
-  addTag('LED 屏 8 × 2.9 m', B(2.6, -0.2, 3.5), 'hall', false);
-  addTag('花门', B(0, V.aisleEnd - 0.3, 3.3), 'hall', true);
-  addTag('签到区', B(V.fx[0] + 0.9, V.signY, 2.55), 'foyer', true);
-  for (const t of tags) { t.el.hidden = false; t.w = t.el.offsetWidth + 8; t.h = t.el.offsetHeight + 14; t.el.hidden = true; }
-}
-const proj = new THREE.Vector3();
-function placeTags() {
-  const w = canvas.clientWidth, h = canvas.clientHeight, c = camera.position, above = c.y > 4.6, placed = [];
-  const zone = Math.abs(c.x) < V.hw && c.z > 0 && c.z < V.len ? 'hall' : (c.x > V.hw ? 'foyer' : 'out');
-  for (const t of tags) {
-    let on = show.tags && (!t.wed || show.wedding) && (above || zone === t.zone), x = 0, y = 0;
-    if (on) { proj.copy(t.p).project(camera); on = proj.z < 1 && proj.z > -1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05; }
-    if (on && t.p.distanceTo(c) < 1.2) on = false;
-    if (on) {
-      x = (proj.x + 1) / 2 * w; y = (1 - proj.y) / 2 * h - 10;
-      x = Math.min(Math.max(x, t.w / 2 + 6), w - t.w / 2 - 6);               // keep the whole tag on screen
-      on = !placed.some(b => Math.abs(b.x - x) < (b.w + t.w) / 2 && Math.abs(b.y - y) < (b.h + t.h) / 2);
+  q.addEventListener('change',()=>{
+    const playNow=!video.paused;
+    select(q.value,video.currentTime,playNow,playNow||video.controls);
+  });
+  function cue(){
+    if (requested>0 && Number.isFinite(requested)){
+      start.hidden=true;video.controls=true;
+      video.currentTime=at(requested);
     }
-    t.el.hidden = !on;
-    if (on) { placed.push({ x, y, w: t.w, h: t.h }); t.el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
   }
-}
+  if (video.readyState>=1)cue();
+  else video.addEventListener('loadedmetadata',cue,{once:true});
+  if(Number.isInteger(still) && still>0 && still<=photos.length){
+    document.querySelectorAll('.gallery button')[still-1].click();
+    viewer.addEventListener('close',()=>{
+      const url=new URL(location.href);
+      url.searchParams.delete('photo');history.replaceState(null,'',url);
+    },{once:true});
+  }
+})();
 
-// ---------------------------------------------------------------- switches
-$('t-wed').addEventListener('change', (e) => { show.wedding = e.target.checked; setLayer(WEDDING, show.wedding); invalidate(); });
-$('t-ceil').addEventListener('change', (e) => { show.ceiling = e.target.checked; invalidate(); });
-$('t-tags').addEventListener('change', (e) => { show.tags = e.target.checked; invalidate(); });
-$('t-door').addEventListener('change', (e) => { show.doors = e.target.checked; for (const o of doorLeaves) o.visible = !show.doors; invalidate(); });
-
-// ---------------------------------------------------------------- load
-function fail(msg) { $('loading').classList.add('err'); $('load-text').textContent = '模型没有载入成功：' + msg; }
-// The single-file local version (tools/make_local.mjs) carries the model, its numbers and the Draco decoder inside the page
-// as window.VENUE_EMBED, because a page opened from disk cannot fetch files next to it.
-const EMBED = window.VENUE_EMBED || null;
-function bytes(b64) { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
-async function start() {
-  if (EMBED) readSummary(EMBED.summary);
-  else try { const r = await fetch('./model/summary.json'); if (r.ok) readSummary(await r.json()); } catch (e) { /* keep the built-in numbers */ }
-  const draco = new DRACOLoader();
-  if (EMBED) draco._loadLibrary = (url, type) => Promise.resolve(type === 'arraybuffer' ? bytes(EMBED.dracoWasm) : EMBED.dracoWrapper);
-  else draco.setDecoderPath('./draco/');
-  const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
-  const load = (onLoad, onProgress, onError) => EMBED ? loader.parse(bytes(EMBED.glb), '', onLoad, onError) : loader.load('./model/venue_glb.wasm', onLoad, onProgress, onError);
-  load((gltf) => {
-    const protos = {};
-    gltf.scene.traverse((o) => {
-      if (!o.isMesh) return;
-      const layer = o.userData.layer || (o.parent && o.parent.userData.layer) || '其他';
-      (layers[layer] = layers[layer] || []).push(o);
-      const proto = o.userData.proto || (o.parent && o.parent.userData.proto);
-      if (proto) (protos[proto] = protos[proto] || []).push(o);
-      if (/^宴会厅_门扇|^宴会厅_门拉手/.test(o.name)) doorLeaves.push(o);
-      const m = o.material;
-      if (m && m.map) { m.map.anisotropy = 8; }
-      // the page has no real reflections, so the mirror wall and the glass turntables are toned to read as glass, not black metal
-      if (m && m.name === '茶色镜面') { m.color.set('#c2b4a0'); m.metalness = 0.9; m.roughness = 0.16; }
-      if (m && m.name === '转盘玻璃') { m.color.set('#a9b5b2'); m.metalness = 0.55; m.roughness = 0.12; }
-      if (m && (m.name === '金色金属' || m.name === '香槟金' || m.name === '金叶')) { m.color.set('#dcb65e'); m.metalness = 0.42; m.roughness = 0.38; }      // less mirror-like: the page has little to reflect, pure metal goes brown
-      if (m && m.name === '水晶吊坠') { m.color.set('#fff3dc'); m.metalness = 0.25; m.roughness = 0.1; }
-      if (m && !m.userData.tuned) {
-        m.userData.tuned = true;
-        // what glows, and which lighting number drives it (the model carries the venue's own lamps at full strength)
-        if (m.name === '窗外日光') glowMats.push({ m, kind: 'window' });
-        else if (/^灯槽_/.test(m.name)) glowMats.push({ m, kind: 'cove', base: m.emissiveIntensity });
-        else if (/^(吊灯_|筒灯)/.test(m.name)) glowMats.push({ m, kind: 'lamp', base: m.emissiveIntensity });
-        else if (/^(花瓣_|大绢花|蒲苇)/.test(m.name)) { m.emissive.copy(m.color); glowMats.push({ m, kind: 'petal' }); }
-        else if (m.name === '花艺_底托') { m.color.set('#d9b98c'); m.emissive.set('#d9b98c'); glowMats.push({ m, kind: 'body' }); }      // gaps between the heads read as more champagne flowers
-        else if (/地毯|红毯|提花/.test(m.name) && m.map) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = /地毯|红毯/.test(m.name) ? 0.30 : 0.34; }   // patterned cloth keeps its colour in dim light
-        else if (m.name === 'LED画面') { m.color.set(0x000000); m.emissive.set(0xffffff); glowMats.push({ m, kind: 'led' }); }
-        else if (m.name === '烛火') glowMats.push({ m, kind: 'flame', base: m.emissiveIntensity });
-        else if (m.name === '蜡烛') glowMats.push({ m, kind: 'wax', base: m.emissiveIntensity });
-        else if (m.name === '花瓣灯' || m.name === '水晶吊坠') glowMats.push({ m, kind: 'fairy', base: m.emissiveIntensity });
-      }
-    });
-    setLayer(['比例参考', '花艺_原型'], false);
-    // flower heads and pearls: one instanced mesh per prototype (and per part of it, where a prototype has two materials)
-    if (HEADS) {
-      const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-      for (const k in HEADS) {
-        const a = new Float32Array(bytes(HEADS[k])), n = a.length / 8, lay = k.split('|')[1] === '吊顶灯饰_实例' ? SKY : WED;
-        if (k.split('|')[0] === 'bulb') {                                        // fairy lights: soft glowing points, not meshes
-          const pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) pos.set([a[i * 8], a[i * 8 + 1], a[i * 8 + 2]], i * 3);
-          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-          const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
-          gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,236,200,0.95)'); gr.addColorStop(0.45, 'rgba(255,200,130,0.28)'); gr.addColorStop(1, 'rgba(255,180,100,0)');
-          cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
-          const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-          const pm = new THREE.PointsMaterial({ map: tex, size: 0.12, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-          pm.color.setRGB(2.0, 1.4, 0.7);
-          const f = new THREE.Points(g, pm); f.name = '星光灯串 ' + k; gltf.scene.add(f); (layers[lay] = layers[lay] || []).push(f); fairies.push(f);
-          continue;
-        }
-        const parts = protos[k.split('|')[0]]; if (!parts) continue;
-        for (const part of parts) {
-          const im = new THREE.InstancedMesh(part.geometry, part.material, n);
-          for (let i = 0; i < n; i++) { const o = i * 8; p.set(a[o], a[o + 1], a[o + 2]); q.set(a[o + 3], a[o + 4], a[o + 5], a[o + 6]); sc.setScalar(a[o + 7]); im.setMatrixAt(i, m4.compose(p, q, sc)); }
-          im.instanceMatrix.needsUpdate = true; im.name = '花艺 ' + k; gltf.scene.add(im); (layers[lay] = layers[lay] || []).push(im);
-        }
-      }
-    }
-    // the decorator's spots (positions in the model's metres), each with the area it belongs to
-    const zc = 3.8, w = V.stage[1] + V.tstage[1];
-    addSpot(B(-2.4, -6.4, zc), B(-2.8, -1.0, 1.3), 260, 0.62, 'stage'); addSpot(B(2.4, -6.4, zc), B(2.8, -1.0, 1.3), 260, 0.62, 'stage');
-    for (const y of [-4.25, -6.35, -8.45, -11.6]) addSpot(B(0, y, zc), B(0, y, 0), 150, 0.72, 'tstage');     // through the hanging rings onto the runway
-    addSpot(B(0, V.aisleEnd + 3.0, zc), B(0, V.aisleEnd - 0.3, 1.6), 190, 0.7, 'aisle');
-    addSpot(B(0, (V.aisleEnd - w) / 2, zc), B(0, (V.aisleEnd - w) / 2, 0), 90, 0.9, 'aisle');
-    for (const dy of [-1.4, 1.4]) addSpot(B(V.fx[1] - 4.6, V.photoY + dy, 3.7), B(V.fx[1] - 0.6, V.photoY + dy * 0.8, 1.0), 300, 0.80, 'photo');
-    addSpot(B(V.fx[0] + 4.4, V.signY, 3.7), B(V.fx[0] + 0.9, V.signY, 1.0), 300, 0.78, 'signin');
-    applyLight();
-    for (const o of doorLeaves) o.visible = !show.doors;
-    scene.add(gltf.scene);
-    buildTags();
-    const v = views().bird; camera.position.fromArray(v.pos); orbit.target.fromArray(v.look); orbit.update();
-    $('loading').hidden = true; invalidate();
-    window.__venue = { camera, scene, renderer, layers, flyTo, setMode, views, spots, setPreset, applyLight, get light() { return st; }, fairies, get mode() { return mode; } };   // for checking the page from the console
-  }, (ev) => { if (ev.total) $('load-bar').style.width = Math.round(ev.loaded / ev.total * 100) + '%'; },
-  (err) => fail(err && err.message ? err.message : '网络或文件问题'));
-}
-start();
-
-// ---------------------------------------------------------------- frame loop: draws only when something changed
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (fly) flyStep(dt);
-  else if (mode === 'walk') walkStep(dt);
-  else orbit.update();
-  const ceil = show.ceiling && camera.position.y < 4.6;            // from above the ceiling would hide everything
-  setLayer(CEILING, ceil);
-  setLayer([SKY], show.wedding && camera.position.y < 4.6);
-  if (dirty) { dirty = false; renderer.render(scene, camera); placeTags(); }
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
 </script>
 </body>
 </html>
